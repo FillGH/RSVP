@@ -10,10 +10,13 @@ Create/edit events with title, Thailand local date/time, venue, description, opt
 
 Cloudflare Workers Free + D1; no additional subscription, R2, guest accounts, notifications, calendar/email integration, invited roster or pilot. Account-level quota and applicable workplace data policy must be checked. No actual event content committed. Free tier is a design constraint, not a verified account billing status.
 
+## Owner-approved Living Invitation scope — 2026-12-16
+Approved in chat: mobile invitation, public guest list (any link holder), smart duplicate warning, confirmation card, change response, Event/Guest List tabs, guest name search, Add to Calendar (.ics), native share with clipboard fallback; private organizer hub, create/edit event, attachments, theme selection, copy invitation link, copy recap/guest list, deadline, close/reopen, archive and remove incorrect response. Six built-in themes, continuous ambient motion, micro-interactions, animated confirmation/confetti, recap counter animation, pause and reduced-motion support. No new services, pilot, social preview or notification system. Prior UI concept accepted by owner; implementation fidelity and mobile behavior remain to be verified.
+ 
 ## Design and decisions
-One server-rendered Worker, D1 source of truth (events/replies/images), schema initialized idempotently. Prepared SQL, database uniqueness, random event IDs, same-origin POSTs, output escaping, no indexing. Owner-only write boundary: random ADMIN_KEY stored as Worker secret, activated via private URL fragment, remembered with HttpOnly Secure cookie; no guest password. Guest links are bearer links for viewing (not identity verification); users can forward them. All link holders see names/statuses. A browser cookie identifies the respondent for edits. Organizer removes mistakes if a browser is lost or a name collision occurs. Image attachments limited to 600 KB each after compression, maximum three. Archive stops replies, retains history; does not revoke shared links. Back up D1 before material upgrades, never reset without owner approval. No automated retention policy yet.
+One server-rendered Worker, D1 source of truth (events/replies/images), schema initialized idempotently. Prepared SQL, database uniqueness, random event IDs, same-origin POSTs, output escaping, no indexing. Owner-only write boundary: random ADMIN_KEY stored as Worker secret, activated via private URL fragment, remembered with HttpOnly Secure cookie; no guest password. Guest links are bearer links for viewing (not identity verification); users can forward them. All link holders see names/statuses. A browser cookie identifies the respondent for edits. Organizer removes mistakes if a browser is lost or a name collision occurs. Image attachments limited to 600 KB each after compression, maximum three. Archive stops replies, retains history; does not revoke shared links. Back up D1 before material upgrades, never reset without owner approval. No automated retention policy yet. Theme stored in an additive event_themes table; existing events default to General. Guest names remain fixed after submission; status changes from the same browser do not change identity. Duplicate precheck uses the rendered roster without network calls, while D1 uniqueness is authoritative. Calendar exports start time only (no invented end time). Ambient effects use CSS/SVG; pause persists in browser and reduced-motion preference is respected. Recap animations do not poll the database.
 
-Owner requested simple direct build, no pilot and delegated remaining product decisions. UI is an implementation candidate, not a separately owner-accepted prototype. UI interaction baseline and target-device verification remain outstanding; no claim that Ready to Release passed. The template PROJECT.md was blank when discovered; this definition records the request and decisions rather than a previously approved specification. Preserve AGENTS.md.
+Owner explicitly approved Living Invitation Final Scope in chat. No separate pilot. Real-device verification and Ready to Release remain outstanding. Preserve AGENTS.md.
 
 ## Acceptance and release gate
 | AC | Observable result | Status |
@@ -24,6 +27,9 @@ Owner requested simple direct build, no pilot and delegated remaining product de
 | 4 | Close/archive prevents new replies | NOT TESTED |
 | 5 | Guest cannot access management without organizer key | NOT TESTED |
 | 6 | Desktop recap matches all three guest lists; images visible | NOT TESTED |
+| 7 | Duplicate warning before submit, search and guest tabs; same-browser confirmation and status change | NOT TESTED |
+| 8 | Six themes, ambient animation, pause/reduced motion, confirmation and counters | NOT TESTED |
+| 9 | Calendar file, sharing fallback and copy recap/list | NOT TESTED |
 
 Risk controls: keep organizer key private, do not post confidential images, do not use for sensitive events; no authentication means impersonation or forwarding is possible. No roster means no nonresponse count. Quota exhaustion may cause downtime. User must confirm permission for workplace names and attachments before sharing publicly reachable links. Minimal combined smoke check documented in README. No production release claimed.
 
@@ -31,4 +37,4 @@ Risk controls: keep organizer key private, do not post confidential images, do n
 V1.0 implementation candidate — Building / Verifying, not deployed or accepted. Main contains Worker source, Wrangler configuration, package scripts, project documentation. Syntax check and integrated checks are distinct. Deployment requires access to Cloudflare account, which is not available from the current chat. The owner intends direct production use after proportionate checks; no separate pilot.
 
 ## Change history
-2026-12-16 — initial candidate from owner request; direct source commits, no separate prototype approval; record residual risks and required checks above.
+2026-12-16 — initial candidate; owner subsequently approved Living Invitation V1.0 scope, including motion and six themes. Implement approved refinement without extra infrastructure.
