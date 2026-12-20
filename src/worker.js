@@ -167,7 +167,7 @@ async function handle(r,env){
  const rev=old?.rev??0;
  const back='/e/'+event;
  const writes=answerWrites(db,event,guest,status,f,items,config);
- if(!writes)return errorPage('Review activities, confirm any On-site clearing and refresh before saving.',back,409);
+ if(!writes)return errorPage('ยังไม่ได้บันทึก กรุณาเปิดหน้างานอีกครั้ง ตรวจคำตอบกิจกรรม และติ๊กยืนยันหากมีคำตอบที่จะถูกล้าง',back,409);
  if(f.getAll('status').length!==1||f.getAll('rev').length>1||(f.get('rev')??'0')!==String(rev))
   return errorPage('Response changed. Refresh and review.',back,409);
  const condition=`EXISTS(SELECT 1 FROM events WHERE id=? AND closed=0 AND archived=0

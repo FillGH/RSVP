@@ -40,13 +40,15 @@ Risk controls: keep organizer key private, do not post confidential images, do n
 
 ### Owner UAT feedback — custom choices (ready for integrated UAT)
 
+Owner accepted Thai-first contextual confirmation after testing 357cd3f. BL-005 / AC11: on leaving Going, show the selected attendance in everyday Thai, the names and saved answers that will be cleared, and the independent choices that will remain. Require explicit confirmation, reset it if the attendance changes, and hide it on returning to Going. Preserve all eligibility, privacy, history and save rules. Guest activity wording only; no bilingual framework or storage change.
+
 After trying e6c1391 the owner accepted the [preview interaction](docs/activity-preview.html) at 96e786c and authorized continued V1.1 integration under existing WP-02/03 local-only authority. BL-005 adds organizer-defined single-choice options, optional response, explicit undecided separate from blank, per-option private recap. Keep Living Invitation styling, themes and motion; wrap long answers in selectable cards. Keep attendance and meals independent. See design §§9–10 for additive contract and acceptance. Prior UAT started; integrated acceptance pending. No WP-04 authority.
 
-**Current candidate 357cd3f582623bf3d099cd54e3c04ae83185af4a**, from 96e786c on release/v1.1. Local integration, regression, migration and restore PASS; [evidence §10](docs/V1.1_DESIGN.md). No known blocking local finding. Next: owner UAT using [README](README.md); AC22 and WP-04 still unauthorized. Earlier server stopped, old temp data left separate. Fresh synthetic server at http://127.0.0.1:8787 from `%TEMP%\opencode\rsvp-vGgJ9s` (three source hashes matched). Availability after session not guaranteed. To stop this instance only:
+**Prior candidate 357cd3f582623bf3d099cd54e3c04ae83185af4a**, from 96e786c on release/v1.1. Local integration, regression, migration and restore PASS; [evidence §10](docs/V1.1_DESIGN.md). Thai confirmation follow-up from dbedcca: preview, flows, choices, activities, recovery, guest and five-fixture smoke PASS. In-app demo saved Going for Demo (Sample), then displayed the unsubmitted Not going warning. Next: owner UAT using [README](README.md); AC22 and WP-04 still unauthorized. Earlier server stopped, old temp data left separate. Fresh synthetic server at http://127.0.0.1:8787 from `%TEMP%\opencode\rsvp-vtPLCy`. Availability after session not guaranteed. To stop this instance only:
 
 ```powershell
-$p = Get-CimInstance Win32_Process -Filter "ProcessId=11756 AND ParentProcessId=2836"
-if ($p.Name -eq 'node.exe' -and $p.CommandLine -match 'tests/uat\.mjs' -and $p.CreationDate.ToString('yyyyMMddHHmmss') -eq '20261220135126') { taskkill /PID 11756 /T /F }
+$p = Get-CimInstance Win32_Process -Filter "ProcessId=36872 AND ParentProcessId=13232"
+if ($p.Name -eq 'node.exe' -and $p.CommandLine -match 'tests/uat\.mjs' -and $p.CreationDate.ToString('yyyyMMddHHmmss') -eq '20261220140732') { taskkill /PID 36872 /T /F }
 ```
 
 ### Historical candidate checkpoint — 2026-12-20 12:54 ICT

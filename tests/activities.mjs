@@ -107,7 +107,7 @@ try{
  ok(await req(old,who,{config:1,rev:2,status:'no'}))
  ok(await req(old,who,{config:1,rev:3,status:'maybe'}))
  ok(await req(old,who,{config:1,rev:4,status:'yes',[localField]:''}))
- assert.match((await req(old,who)).body,/Other event · Unanswered/)
+ assert.match((await req(old,who)).body,/Other event · ยังไม่ได้ตอบ/)
  const oldAdmin='/admin/event/'+legacy
  ok(await req(oldAdmin+'/toggle',admin,{}))
  conflict(await req(old,who,{config:1,rev:5,status:'yes',[localField]:''}))

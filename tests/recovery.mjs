@@ -92,7 +92,7 @@ try{
  assert.deepEqual(await snapshot(b.db),saved)
  assert.deepEqual((await b.db.prepare('PRAGMA foreign_key_check').all()).results,[])
  assert.equal((await second(back,user)).status,200)
- assert.match((await second(path,guest)).body,/Lab 0 · Joining/)
+ assert.match((await second(path,guest)).body,/Lab 0 · ร่วมกิจกรรม/)
  assert.match((await second('/e/'+previous,guest)).body,/Custom 0 · Answer 0/)
  const bad=await second(path,guest,{...fields,rev:1,status:'maybe'})
  assert.equal(bad.status,409)

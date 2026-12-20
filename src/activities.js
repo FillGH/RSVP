@@ -1,4 +1,7 @@
 const labels={yes:'Joining',maybe:'Maybe',no:'Not joining'}
+const guestLabels={yes:'ร่วมกิจกรรม',maybe:'ยังไม่แน่ใจ',no:'ไม่ร่วมกิจกรรม'}
+const guestRule=a=>a.rule==='onsite'?'เฉพาะคนที่มางาน':'ตอบได้แม้ไม่ได้มางาน'
+const savedLabel=a=>a.options?answerLabels(a)[a.answer]:guestLabels[a.answer]
 const ruleName=a=>a.rule==='onsite'?'On-site Only':'Independent'
 function optionsQuery(db,event,activeOnly){
  return db.prepare(`SELECT o.activity_id,o.id,o.label FROM rsvp_activity_options o
@@ -13,8 +16,8 @@ function attachOptions(items,options){
 const answerLabels=a=>a.options?Object.fromEntries(a.options.map(o=>[o.id,o.label])):labels
 export function personal(items,mine,esc){
  if(!mine||!items.length)return ''
- return `<div class="activities"><h3>Your activities</h3>${items.map(a=>{
-  const answer=a.rule==='onsite'&&mine.status!=='yes'?'Not eligible':answerLabels(a)[a.answer]||'Unanswered'
+ return `<div class="activities"><h3>คำตอบกิจกรรมของคุณ</h3>${items.map(a=>{
+  const answer=a.rule==='onsite'&&mine.status!=='yes'?guestRule(a):savedLabel(a)||'ยังไม่ได้ตอบ'
   return `<p>${esc(a.title)} · ${esc(answer)}</p>`
  }).join('')}</div>`
 }
@@ -172,28 +175,57 @@ export async function organizer(db,event,roster,esc,copy){
 }
 function cards(a,esc){
  return `<div class="question">
-  <span class="pill">${ruleName(a)}</span>
+  <span class="pill">${guestRule(a)}</span>
   <fieldset ${a.rule==='onsite'?'data-onsite':''}>
    <legend>${esc(a.title)}</legend>
-   <small>เลือกได้ 1 ข้อ · ${a.rule==='onsite'?'เฉพาะผู้ที่เลือก Going':'ตอบได้แม้ไม่ได้มางาน'}</small>
+   <small>เลือกได้ 1 ข้อ</small>
    ${a.options.map(o=>`<label class="answer-card"><input type="radio" name="a-${a.id}" value="${o.id}" ${a.answer===o.id?'checked':''}><span>${esc(o.label)}</span></label>`).join('')}
    <label class="skip"><input type="radio" name="a-${a.id}" value="" ${a.answer?'':'checked'}> เว้นคำตอบไว้ก่อน</label>
-  </fieldset>${a.rule==='onsite'?'<small hidden>Not eligible · Going required</small>':''}</div>`
+  </fieldset>${a.rule==='onsite'?'<small hidden>เลือก “เข้าร่วม” ก่อน จึงจะตอบข้อนี้ได้</small>':''}</div>`
+}
+function clearingNotice(items,esc){
+ const removed=items.filter(a=>a.rule==='onsite'&&a.answer)
+ if(!removed.length)return ''
+ const independent=items.filter(a=>a.rule==='independent')
+ return `<aside class="clear-notice" aria-labelledby="clear-title">
+  <div aria-live="polite">
+   <h3 id="clear-title">เปลี่ยนเป็น “<span data-status>ขอคิดก่อน” หรือ “ไม่เข้าร่วม</span>” ใช่ไหม?</h3>
+   <p>ถ้ากดบันทึก เราจะล้างคำตอบเหล่านี้ เพราะเป็นกิจกรรมสำหรับคนที่มางานเท่านั้น</p>
+   <ul>${removed.map(a=>`<li><b>${esc(a.title)}</b> — ${esc(savedLabel(a))}</li>`).join('')}</ul>
+   <div data-kept hidden><b>คำตอบที่จะเก็บไว้</b>
+    <ul>${independent.map(a=>`<li data-field="a-${a.id}">${esc(a.title)} — <span></span></li>`).join('')}</ul>
+   </div>
+   <p>ถ้ากลับมาเข้าร่วมภายหลัง ต้องตอบข้อที่ล้างไปอีกครั้ง</p>
+  </div>
+  <label><input type="checkbox" name="clear" value="yes">ฉันเข้าใจและยืนยันการเปลี่ยนแปลงนี้</label>
+ </aside>`
 }
 export function choices(items,esc,theme){
  if(!items.length)return ''
- const clear=items.some(a=>a.rule==='onsite'&&a.answer)
- return `<section class="activities" style="--choice:${theme?.color||'#203d35'};--tint:${theme?.accent||'#d1ddd1'}"><h3>Activities · optional</h3>
- <small>Independent: any RSVP · On-site Only: Going required. Only you and the organizer see your choices.</small>
- ${items.map(a=>a.options?cards(a,esc):`<label for="a-${a.id}">${esc(a.title)} · ${ruleName(a)}</label>
+ return `<section class="activities" style="--choice:${theme?.color||'#203d35'};--tint:${theme?.accent||'#d1ddd1'}"><h3>กิจกรรมเพิ่มเติม</h3>
+ <small>เลือกตอบเฉพาะข้อที่ต้องการได้เลย</small>
+ ${items.map(a=>a.options?cards(a,esc):`<label for="a-${a.id}">${esc(a.title)} · ${guestRule(a)}</label>
   <select id="a-${a.id}" name="a-${a.id}" ${a.rule==='onsite'?'data-onsite':''}>
-  <option value="">Unanswered</option>${Object.entries(labels).map(([k,v])=>`<option value="${k}" ${a.answer===k?'selected':''}>${v}</option>`).join('')}</select>
-  ${a.rule==='onsite'?'<small hidden>Not eligible · Going required</small>':''}`).join('')}
- ${clear?`<label class="notice"><input style="width:auto" type="checkbox" name="clear" value="yes">
- Confirm clearing active On-site answers if I change to Maybe or Not going. Independent answers stay saved.</label>`:''}</section>`
+  <option value="">ยังไม่ได้ตอบ</option>${Object.entries(guestLabels).map(([k,v])=>`<option value="${k}" ${a.answer===k?'selected':''}>${v}</option>`).join('')}</select>
+  ${a.rule==='onsite'?'<small hidden>เลือก “เข้าร่วม” ก่อน จึงจะตอบข้อนี้ได้</small>':''}`).join('')}
+ ${clearingNotice(items,esc)}</section>`
 }
 export const eligibility=String.raw`(function eligibility(form){
  const clear=form.elements.clear
+ const notice=form.querySelector('.clear-notice')
+ function showKept(){
+  const kept=notice.querySelector('[data-kept]')
+  let any=false
+  for(const row of kept.querySelectorAll('[data-field]')){
+   const field=form.elements.namedItem(row.dataset.field)
+   row.hidden=!field.value
+   if(row.hidden)continue
+   any=true
+   const option=field.selectedOptions?.[0] || Array.from(field).find(el=>el.checked).labels[0]
+   row.querySelector('span').textContent=option.textContent.trim()
+  }
+  kept.hidden=!any
+ }
  function update(){
   const status=form.elements.status.value
   const blocked=status!=='yes'
@@ -202,11 +234,19 @@ export const eligibility=String.raw`(function eligibility(form){
    el.nextElementSibling.hidden=!blocked
   }
   if(clear){
-   clear.parentElement.hidden=!blocked
+   notice.hidden=!blocked
+   if(blocked){
+    notice.querySelector('[data-status]').textContent=status==='maybe'?'ขอคิดก่อน':'ไม่เข้าร่วม'
+    showKept()
+   }
    clear.required=blocked
    clear.checked=false
   }
  }
  form.querySelectorAll('[name=status]').forEach(input=>input.addEventListener('change',update))
+ if(clear)form.addEventListener('change',e=>{
+  if(!notice.hidden&&e.target.name.startsWith('a-'))showKept()
+ })
+ window.addEventListener('pageshow',update)
  update()
 })`

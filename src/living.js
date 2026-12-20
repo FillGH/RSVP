@@ -4,6 +4,13 @@ export const themeOptions=k=>'<label for="theme">Invitation theme</label><select
 export function heroArt(k){const t=THEMES[themeKey(k)];return '<div class="ambient" aria-hidden="true"><span class="halo"></span><span class="theme-art">'+t.icon+'</span>'+Array.from({length:8},(_,i)=>'<i style="--x:'+(8+i*12)+'%;--y:'+(15+(i*23)%70)+'%;--delay:-'+(i*.7)+'s">'+(i%2?'✦':'·')+'</i>').join('')+'</div>';}
 export const MOTION_CSS=String.raw`
 .activities{overflow-wrap:anywhere}
+.clear-notice{margin-top:18px;padding:16px;border:1px solid #ead3aa;background:#fff8e9;border-radius:16px;color:#62421d;font-size:15px;animation:arrive .2s ease-out}
+.clear-notice p,.clear-notice ul{margin:8px 0}
+.clear-notice ul{padding-left:20px}
+.clear-notice li+li{margin-top:5px}
+.clear-notice [data-kept]{color:var(--ink);padding-top:10px;border-top:1px solid #ead3aa}
+.clear-notice label{display:flex;align-items:flex-start;gap:10px;padding:12px;background:white;border-radius:12px;cursor:pointer;margin-bottom:0}
+.clear-notice input[type=checkbox]{flex:none;width:19px;height:19px;margin:2px 0;accent-color:var(--ink)}
 .activities summary{cursor:pointer;padding:7px 0}
 .activities form button{margin-top:10px}
 .activities select:disabled{opacity:.5}
