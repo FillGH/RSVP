@@ -6,7 +6,7 @@ const path='/e/'+legacy,request=client(url)
 let c
 try{
  await seed(db);await migrate(db)
- const post=(g,n,status='yes',rev='0')=>request(path,'rsvp_guest='+g.repeat(32),{nickname:n,first_name:'Fixture',status,rev})
+ const post=(g,n,status='yes',rev='0')=>request(path,'rsvp_guest='+g.repeat(32),{nickname:n,first_name:'Fixture',status,rev,config:'0'})
  const meta=()=>db.prepare('SELECT first_response_at AS t,revision FROM rsvp_reply_meta WHERE guest=?').bind('4'.repeat(32)).first()
  assert.match((await post('4','D')).location||'',/saved/)
  const first=(await meta()).t

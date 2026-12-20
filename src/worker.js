@@ -1,4 +1,5 @@
 import {THEMES,themeKey,themeOptions,heroArt,MOTION_CSS,UI_SCRIPT,calendar} from './living.js';
+import {choices,personal,eligibility,guestState,configSQL,answerWrites,manage,organizer} from './activities.js';
 const HEADERS={'Cache-Control':'no-store','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id=()=>crypto.randomUUID().replace(/-/g,'');
@@ -23,7 +24,8 @@ async function init(db){
  db.prepare("CREATE INDEX IF NOT EXISTS images_event ON images(event_id)"),
  db.prepare("CREATE TABLE IF NOT EXISTS event_themes (event_id TEXT PRIMARY KEY,theme TEXT NOT NULL,FOREIGN KEY(event_id) REFERENCES events(id))")
  ]);
- await db.prepare('SELECT revision,first_response_at,ok FROM rsvp_reply_meta,rsvp_write_guard LIMIT 0').all();
+ await db.prepare(`SELECT m.revision,first_response_at,ok,c.revision,a.rule,r.activity_id
+  FROM rsvp_reply_meta m,rsvp_write_guard,rsvp_activity_config c,rsvp_activities a,rsvp_activity_responses r LIMIT 0`).all();
  ready=true;
 }
 async function guarded(db,condition,args,commands){
@@ -50,19 +52,19 @@ const statusLabel=e=>e.archived?'Archived':closed(e)?'Closed':'Open';
 const list=(rows,admin=false,event='')=>statuses.map(([k,icon,label,th])=>'<section class="group"><h3 class="'+k+'">'+icon+' '+label+' · '+rows.filter(r=>r.status===k).length+'</h3><ul class="names">'+(rows.filter(r=>r.status===k).map((r,i)=>'<li class="row between" style="--delay:'+Math.min(i*25,175)+'ms" data-alpha="'+r.alpha+'" data-order="'+i+'" data-guest-name data-nick="'+esc(r.nickname.toLocaleLowerCase('en-US'))+'" data-first="'+esc(r.first_name.toLocaleLowerCase('en-US'))+'"><span>'+esc(r.nickname)+' ('+esc(r.first_name)+')'+(!admin&&!r.first_response_at?'<br><small>Legacy · response order unknown</small>':'')+'</span>'+(admin?'<form method="post" action="/admin/event/'+event+'/remove" onsubmit="return confirm(\'Remove this response?\')"><input type="hidden" name="guest" value="'+esc(r.guest)+'"><button class="danger" type="submit">Remove</button></form>':'')+'</li>').join('')||'<li class="muted">— ยังไม่มีผู้ตอบ</li>')+'</ul></section>').join('');
 const images=imgs=>imgs.length?'<div class="images">'+imgs.map(i=>'<a href="/image/'+i.id+'" target="_blank" rel="noopener"><img loading="lazy" alt="Event invitation" src="/image/'+i.id+'"></a>').join('')+'</div>':'';
 const copyScript='document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{const v=b.dataset.copy;try{await navigator.clipboard.writeText(v);b.textContent="Copied ✓";}catch{window.prompt("Copy event link",v);}}));';
-const compressScript='document.querySelectorAll("form[data-images]").forEach(f=>f.addEventListener("submit",async e=>{if(f.dataset.ready)return;const i=f.querySelector("input[type=file]");if(!i||!i.files.length)return;e.preventDefault();const button=f.querySelector("button[type=submit]");button.disabled=true;button.textContent="Preparing images…";try{if(i.files.length>3)throw Error("Choose up to 3 images");const dt=new DataTransfer();for(const file of i.files){if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Choose JPG, PNG or WebP");if(file.size<=600000){dt.items.add(file);continue;}const bitmap=await createImageBitmap(file);const canvas=document.createElement("canvas");const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",.82));if(blob&&blob.size>600000)blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",.60));if(!blob||blob.size>600000)throw Error("Image too large; resize it first");dt.items.add(new File([blob],"invitation.jpg",{type:"image/jpeg"}));}i.files=dt.files;f.dataset.ready="1";f.requestSubmit();}catch(err){alert(err.message);button.disabled=false;button.textContent="Save event";}}));';
+const compressScript='document.querySelectorAll("form[data-images]").forEach(f=>f.addEventListener("submit",async e=>{if(f.dataset.ready)return;const i=f.querySelector("input[type=file]");if(!i||!i.files.length)return;e.preventDefault();const button=f.querySelector("button[type=submit]");button.disabled=true;button.textContent="Preparing images…";try{if(i.files.length>3)throw Error("Choose up to 3 images");const dt=new DataTransfer();for(const file of i.files){if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Choose JPG, PNG or WebP");if(file.size<=600000){dt.items.add(file);continue;}const bitmap=await createImageBitmap(file);const canvas=document.createElement("canvas");const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",.82));if(blob&&blob.size>600000)blob=await new Promise(r=>canvas.toBlob(r,"image/jpeg",.60));if(!blob||blob.size>600000)throw Error("Image too large; resize it first");dt.items.add(new File([blob],"invitation.jpg",{type:"image/jpeg"}));}i.files=dt.files;f.dataset.ready="1";setTimeout(()=>f.requestSubmit(),0);}catch(err){alert(err.message);button.disabled=false;button.textContent="Save event";}}));';
 function editor(e={},action,remaining=3){
  const field=(name,label,type='text',required=false)=>'<label for="'+name+'">'+label+'</label><input id="'+name+'" name="'+name+'" type="'+type+'" value="'+esc(e[name]||'')+'" '+(required?'required':'')+' '+(type==='text'?'maxlength="'+(name==='title'?120:200)+'"':'')+'>';
  return '<form data-images method="post" enctype="multipart/form-data" action="'+action+'">'+field('title','Event name / ชื่องาน','text',true)+'<div class="split"><div>'+field('starts','Date & time (Thailand)','datetime-local',true)+'</div><div>'+field('deadline','RSVP deadline (optional)','datetime-local')+'</div></div>'+field('venue','Location / สถานที่','text',true)+themeOptions(e.theme)+'<label for="details">Details / รายละเอียด</label><textarea id="details" name="details" maxlength="4000" rows="5">'+esc(e.details||'')+'</textarea>'+(remaining>0?'<label for="photos">Invitation images (up to '+remaining+' more)</label><input id="photos" type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple><small>JPG, PNG, WebP · large images are compressed automatically where supported.</small>':'<p class="muted">3 images attached. Remove one to add another.</p>')+'<button class="full" type="submit">Save event</button></form>';
 }
-async function eventRows(db,event,admin=false){
- const rows=(await db.prepare(`SELECT ${admin?'guest,':''}nickname,first_name,status,first_response_at
+async function eventRows(db,event){
+ const rows=(await db.prepare(`SELECT nickname,first_name,status,first_response_at
  FROM replies LEFT JOIN rsvp_reply_meta USING(event_id,guest) WHERE event_id=?`).bind(event).all()).results;
  const collator=new Intl.Collator('en',{sensitivity:'base'});
  rows.sort((a,b)=>collator.compare(a.nickname,b.nickname)||collator.compare(a.first_name,b.first_name)
   ||a.nickname.localeCompare(b.nickname,'en')||a.first_name.localeCompare(b.first_name,'en'));
  rows.forEach((r,i)=>r.alpha=i);
- if(!admin)rows.sort((a,b)=>(a.first_response_at||'').localeCompare(b.first_response_at||''));
+ rows.sort((a,b)=>(a.first_response_at||'').localeCompare(b.first_response_at||''));
  return rows;
 }
 async function eventImages(db,event){return (await db.prepare('SELECT id FROM images WHERE event_id=? ORDER BY rowid').bind(event).all()).results;}
@@ -114,13 +116,18 @@ async function handle(r,env){
  if(method==='GET')return html(layout('New event','<a href="/admin">← Organizer Hub</a><section class="panel"><h1>New event</h1>'+editor({},'/admin/new')+'</section>',false,compressScript));
  try{return await saveEvent(db,r);}catch(e){return errorPage(e.message,'/admin/new');}
  }
- const m=p.match(/^\/admin\/event\/([a-f0-9]{32})(?:\/(edit|toggle|archive|remove|image-remove))?$/);
+ const m=p.match(/^\/admin\/event\/([a-f0-9]{32})(?:\/(edit|toggle|archive|remove|image-remove|activity))?$/);
  if(m){
  const event=m[1], act=m[2], e=await db.prepare("SELECT e.*,COALESCE(t.theme,'general') AS theme FROM events e LEFT JOIN event_themes t ON t.event_id=e.id WHERE e.id=?").bind(event).first();
  if(!e)return errorPage('Event not found.','/admin',404);
  const back='/admin/event/'+event;
  if(method==='POST'){
  if(act==='edit'){try{return await saveEvent(db,r,e);}catch(err){return errorPage(err.message,back);}}
+ if(act==='activity'){
+  if(Number(r.headers.get('Content-Length'))>8192)return errorPage('Form too large.',back,413);
+  return await manage(db,event,await r.formData(),id,guarded)?redirect(back):
+   errorPage('Refresh and review activity settings. Limit: five active. If a past On-site participant is no longer Going, keep the activity archived and create a replacement.',back,409);
+ }
  if(act==='toggle')await db.prepare('UPDATE events SET closed=1-closed WHERE id=?').bind(event).run();
  else if(act==='archive')await db.prepare('UPDATE events SET archived=1-archived WHERE id=?').bind(event).run();
  else if(act==='remove'){const f=await r.formData();await db.prepare('DELETE FROM replies WHERE event_id=? AND guest=?').bind(event,String(f.get('guest'))).run();}
@@ -129,8 +136,11 @@ async function handle(r,env){
  return redirect(back);
  }
  if(act)return errorPage('Invalid action.',back,405);
- const rows=await eventRows(db,event,true), imgs=await eventImages(db,event), link=u.origin+'/e/'+event;
- return html(layout('Event recap','<a href="/admin">← Organizer Hub</a><div class="row between"><h1>'+esc(e.title)+'</h1><span class="pill">'+statusLabel(e)+'</span></div><p class="muted">'+esc(thaiDate(e.starts))+' · '+esc(e.venue)+'</p>'+(u.searchParams.has('saved')?'<div class="notice">✓ Event saved</div>':'')+'<div class="panel"><h2>Share invitation</h2><input class="linkbox" readonly value="'+esc(link)+'"><div class="row" style="margin-top:12px"><button data-copy="'+esc(link)+'">Copy link</button>'+shareButton(link)+'<a class="btn secondary" target="_blank" rel="noopener" href="/e/'+event+'">Open guest page</a></div></div><div class="grid"><section class="panel"><div class="row between"><h2>Recap · '+rows.length+' responses</h2><a href="'+back+'">Refresh</a></div><div class="stats">'+stats(counts(rows))+'</div><div class="row">'+copyButton('Copy recap',recapText(e,rows))+statuses.map(([k,icon,label])=>copyButton('Copy '+label,copyNames(rows,k))).join('')+'</div>'+list(rows,true,event)+'</section><section class="panel"><h2>Edit event</h2>'+editor(e,back+'/edit',3-imgs.length)+imgs.map(i=>'<div style="margin-top:12px"><img style="width:100%;border-radius:12px" src="/image/'+i.id+'" alt="Invitation"><form method="post" action="'+back+'/image-remove" onsubmit="return confirm(\'Remove this image?\')"><input type="hidden" name="image" value="'+i.id+'"><button class="danger">Remove image</button></form></div>').join('')+'</section></div><div class="panel"><h2>Event controls</h2><div class="row"><form action="'+back+'/toggle" method="post"><button class="secondary">'+(e.closed?'Reopen RSVP':'Close RSVP')+'</button></form><form action="'+back+'/archive" method="post" onsubmit="return confirm(\'Change archive status?\')"><button class="secondary">'+(e.archived?'Restore event':'Archive event')+'</button></form></div><small>Archived events cannot receive new responses. An expired deadline must be edited to reopen.</small></div>',true,copyScript+compressScript));
+ const imgs=await eventImages(db,event), link=u.origin+'/e/'+event;
+ const roster=db.prepare(`SELECT guest,nickname,first_name,status FROM replies WHERE event_id=?
+  ORDER BY nickname COLLATE NOCASE,first_name COLLATE NOCASE`).bind(event);
+ const {rows,activities}=await organizer(db,event,roster,esc,copyButton);
+ return html(layout('Event recap','<a href="/admin">← Organizer Hub</a><div class="row between"><h1>'+esc(e.title)+'</h1><span class="pill">'+statusLabel(e)+'</span></div><p class="muted">'+esc(thaiDate(e.starts))+' · '+esc(e.venue)+'</p>'+(u.searchParams.has('saved')?'<div class="notice">✓ Event saved</div>':'')+'<div class="panel"><h2>Share invitation</h2><input class="linkbox" readonly value="'+esc(link)+'"><div class="row" style="margin-top:12px"><button data-copy="'+esc(link)+'">Copy link</button>'+shareButton(link)+'<a class="btn secondary" target="_blank" rel="noopener" href="/e/'+event+'">Open guest page</a></div></div><div class="grid"><section class="panel"><div class="row between"><h2>Recap · '+rows.length+' responses</h2><a href="'+back+'">Refresh</a></div><div class="stats">'+stats(counts(rows))+'</div><div class="row">'+copyButton('Copy recap',recapText(e,rows))+statuses.map(([k,icon,label])=>copyButton('Copy '+label,copyNames(rows,k))).join('')+'</div>'+list(rows,true,event)+'</section><section class="panel"><h2>Edit event</h2>'+editor(e,back+'/edit',3-imgs.length)+imgs.map(i=>'<div style="margin-top:12px"><img style="width:100%;border-radius:12px" src="/image/'+i.id+'" alt="Invitation"><form method="post" action="'+back+'/image-remove" onsubmit="return confirm(\'Remove this image?\')"><input type="hidden" name="image" value="'+i.id+'"><button class="danger">Remove image</button></form></div>').join('')+'</section></div>'+activities+'<div class="panel"><h2>Event controls</h2><div class="row"><form action="'+back+'/toggle" method="post"><button class="secondary">'+(e.closed?'Reopen RSVP':'Close RSVP')+'</button></form><form action="'+back+'/archive" method="post" onsubmit="return confirm(\'Change archive status?\')"><button class="secondary">'+(e.archived?'Restore event':'Archive event')+'</button></form></div><small>Archived events cannot receive new responses. An expired deadline must be edited to reopen.</small></div>',true,copyScript+compressScript));
  }
  const im=p.match(/^\/image\/([a-f0-9]{32})$/);
  if(im&&method==='GET'){
@@ -148,17 +158,22 @@ async function handle(r,env){
  if(method==='POST'){
  if(fresh)return redirect('/e/'+event+'?error=cookies',extra);
  if(e.archived||closed(e))return errorPage('RSVP is closed.','/e/'+event,409);
- const f=await r.formData(), old=await db.prepare(mineSQL).bind(event,guest).first(), a=old?.nickname??clean(f.get('nickname'),40),b=old?.first_name??clean(f.get('first_name'),60), status=String(f.get('status'));
+ if(Number(r.headers.get('Content-Length'))>16384)return errorPage('Form too large.','/e/'+event,413);
+ const f=await r.formData(), {config,mine:old,items}=await guestState(db,event,guest,mineSQL);
+ const a=old?.nickname??clean(f.get('nickname'),40),b=old?.first_name??clean(f.get('first_name'),60), status=String(f.get('status'));
  if(!a||!b||!statuses.some(s=>s[0]===status)||!/^[\p{L}\p{M} .'-]+$/u.test(a)||!/^[\p{L}\p{M} .'-]+$/u.test(b))return redirect('/e/'+event+'?error=invalid');
  const rev=old?.rev??0;
  const back='/e/'+event;
+ const writes=answerWrites(db,event,guest,status,f,items,config);
+ if(!writes)return errorPage('Review activities, confirm any On-site clearing and refresh before saving.',back,409);
  if(f.getAll('status').length!==1||f.getAll('rev').length>1||(f.get('rev')??'0')!==String(rev))
   return errorPage('Response changed. Refresh and review.',back,409);
  const condition=`EXISTS(SELECT 1 FROM events WHERE id=? AND closed=0 AND archived=0
    AND (deadline='' OR deadline>strftime('%Y-%m-%dT%H:%M','now','+7 hours')))
    AND EXISTS(SELECT 1 FROM replies WHERE event_id=? AND guest=?)=?
-   AND COALESCE((SELECT revision FROM rsvp_reply_meta WHERE event_id=? AND guest=?),0)=?`;
- const args=[event,event,guest,Number(!!old),event,guest,rev];
+   AND COALESCE((SELECT revision FROM rsvp_reply_meta WHERE event_id=? AND guest=?),0)=?
+   AND ${configSQL}=?`;
+ const args=[event,event,guest,Number(!!old),event,guest,rev,event,config];
  const commands=[
   db.prepare(`INSERT INTO replies(event_id,guest,nickname,first_name,name_key,status) VALUES(?,?,?,?,?,?)
    ON CONFLICT(event_id,guest) DO UPDATE SET status=excluded.status,updated=CURRENT_TIMESTAMP`)
@@ -168,7 +183,7 @@ async function handle(r,env){
    ON CONFLICT(event_id,guest) DO UPDATE SET revision=revision+1`).bind(event,guest,Number(!!old))
  ];
  try{
- await guarded(db,condition,args,commands);
+ await guarded(db,condition,args,[...commands,...writes]);
  }catch(err){
  if(String(err).includes('UNIQUE'))return redirect(back+'?error=duplicate');
  if(String(err).includes('CHECK'))return errorPage('RSVP closed or changed. Refresh and review.',back,409);
@@ -176,14 +191,16 @@ async function handle(r,env){
  }
  return redirect('/e/'+event+'?saved=1'+(!old&&status==='yes'?'&celebrate=1':''));
  }
- const rows=await eventRows(db,event), imgs=await eventImages(db,event), mine=await db.prepare(mineSQL).bind(event,guest).first();
+ const rows=await eventRows(db,event), imgs=await eventImages(db,event);
+ const {config,mine,items}=await guestState(db,event,guest,mineSQL);
  const error={cookies:'Please enable cookies and try again.',invalid:'กรุณากรอกชื่อเล่น ชื่อจริง และเลือกคำตอบ (letters only).',duplicate:'ชื่อนี้มีคำตอบแล้วจากอุปกรณ์อื่น กรุณาใช้อุปกรณ์เดิมหรือติดต่อผู้จัดงาน',closed:'RSVP is closed.'}[u.searchParams.get('error')];
- const form='<form id="rsvp-form" method="post" '+(mine?'hidden':'')+' action="/e/'+event+'"><input type="hidden" name="rev" value="'+(mine?.rev??0)+'"><div class="split"><div><label for="nickname">Nickname / ชื่อเล่น</label><input id="nickname" name="nickname" maxlength="40" required placeholder="ex.Phil" value="'+esc(mine?.nickname)+'" autocomplete="nickname" '+(mine?'readonly':'')+'></div><div><label for="first_name">First name / ชื่อจริง</label><input id="first_name" name="first_name" maxlength="60" required placeholder="ex.Apichart" value="'+esc(mine?.first_name)+'" autocomplete="given-name" '+(mine?'readonly':'')+'></div></div><small>English preferred · ไม่ต้องใส่นามสกุล</small><div id="duplicate-warning" class="notice error duplicate" role="alert" hidden>Already responded · ชื่อนี้อยู่ในรายชื่อแล้ว กรุณาใช้เบราว์เซอร์เดิมหรือติดต่อผู้จัดงาน</div><div class="choices">'+statuses.map(([k,icon,label,th])=>'<label><input type="radio" name="status" value="'+k+'" required '+(mine?.status===k?'checked':'')+'><span><strong class="'+k+'">'+icon+' '+label+'</strong><small>'+th+'</small></span></label>').join('')+'</div><p><small>ชื่อเล่น ชื่อจริง และคำตอบจะแสดงแก่ทุกคนที่มีลิงก์งานนี้ คุณแก้คำตอบได้จากเบราว์เซอร์เดิม</small></p><button class="full" type="submit" data-label="'+(mine?'Update my RSVP':'Confirm my RSVP')+'">'+(mine?'Update my RSVP':'Confirm my RSVP')+'</button></form>';
+ const form='<form id="rsvp-form" method="post" '+(mine?'hidden':'')+' action="/e/'+event+'"><input type="hidden" name="config" value="'+config+'"><input type="hidden" name="rev" value="'+(mine?.rev??0)+'"><div class="split"><div><label for="nickname">Nickname / ชื่อเล่น</label><input id="nickname" name="nickname" maxlength="40" required placeholder="ex.Phil" value="'+esc(mine?.nickname)+'" autocomplete="nickname" '+(mine?'readonly':'')+'></div><div><label for="first_name">First name / ชื่อจริง</label><input id="first_name" name="first_name" maxlength="60" required placeholder="ex.Apichart" value="'+esc(mine?.first_name)+'" autocomplete="given-name" '+(mine?'readonly':'')+'></div></div><small>English preferred · ไม่ต้องใส่นามสกุล</small><div id="duplicate-warning" class="notice error duplicate" role="alert" hidden>Already responded · ชื่อนี้อยู่ในรายชื่อแล้ว กรุณาใช้เบราว์เซอร์เดิมหรือติดต่อผู้จัดงาน</div><div class="choices">'+statuses.map(([k,icon,label,th])=>'<label><input type="radio" name="status" value="'+k+'" required '+(mine?.status===k?'checked':'')+'><span><strong class="'+k+'">'+icon+' '+label+'</strong><small>'+th+'</small></span></label>').join('')+'</div>'+choices(items,esc)+'<p><small>ชื่อเล่น ชื่อจริง และคำตอบจะแสดงแก่ทุกคนที่มีลิงก์งานนี้ คุณแก้คำตอบได้จากเบราว์เซอร์เดิม</small></p><button class="full" type="submit" data-label="'+(mine?'Update my RSVP':'Confirm my RSVP')+'">'+(mine?'Update my RSVP':'Confirm my RSVP')+'</button></form>';
  const t=THEMES[themeKey(e.theme)], link=u.origin+'/e/'+event, isClosed=e.archived||closed(e);
  const confetti=mine?.status==='yes'&&u.searchParams.get('celebrate')==='1'?'<div class="confetti" aria-hidden="true">'+Array.from({length:16},(_,i)=>'<i style="--x:'+(i*6.1)+'%;--c:'+['#73998a','#c49a62','#d1ddd1'][i%3]+';--d:'+(i%4*.07)+'s"></i>').join('')+'</div>':'';
- const confirmed=mine?'<div class="confirmation '+mine.status+'">'+confetti+'<span class="mark" aria-hidden="true">'+(mine.status==='yes'?'✓':mine.status==='maybe'?'◷':'♡')+'</span><strong>'+({yes:"You're going!",maybe:"You're considering",no:"Response received"}[mine.status])+'</strong><p>'+esc(mine.nickname)+' ('+esc(mine.first_name)+')</p>'+(!isClosed?'<button id="change-response" type="button" class="secondary">Change my response</button>':'')+'</div>':'';
- const content='<section class="hero" style="--theme:'+t.color+';--accent:'+t.accent+'">'+heroArt(e.theme)+'<div class="tag">You’re invited · '+esc(statusLabel(e))+'</div><h1>'+esc(e.title)+'</h1><p>📅 '+esc(thaiDate(e.starts))+'<br>📍 '+esc(e.venue)+'</p>'+(e.deadline?'<small class="muted">RSVP by '+esc(thaiDate(e.deadline))+'</small>':'')+'</section><div class="stats">'+stats(counts(rows))+'</div><div class="row actions"><a class="btn secondary" href="/e/'+event+'/calendar.ics">＋ Calendar</a>'+shareButton(link)+'</div><nav class="tabs" aria-label="Invitation views"><button type="button" data-tab="event" aria-selected="true">Event & RSVP</button><button type="button" data-tab="guests" aria-selected="false">Guest list · '+rows.length+'</button></nav><div data-tab-panel="event"><section class="panel"><h2>Event details</h2><p class="details">'+esc(e.details||'See you there!')+'</p>'+images(imgs)+'</section><section class="panel"><h2>Your RSVP</h2>'+(error?'<div class="notice error" role="alert">'+esc(error)+'</div>':'')+confirmed+(isClosed?'<p class="muted">ปิดรับคำตอบแล้ว · RSVP closed.</p>':form)+'</section></div><section class="panel guest-list" data-tab-panel="guests"><div class="row between"><h2>Who’s coming?</h2><a href="/e/'+event+'#guests">Refresh</a></div><p class="muted">'+rows.length+' total responses</p><label for="guest-sort">Sort by</label><select id="guest-sort"><option value="order">Response order</option><option value="alpha">Nickname A–Z</option></select><label for="guest-search">Find a guest</label><input id="guest-search" type="search" placeholder="Search nickname or first name" autocomplete="off"><p id="search-empty" class="search-empty" hidden>No matching names</p>'+list(rows)+'</section>';
- return html(layout(e.title,content,false,copyScript),200,extra);
+ const confirmed=mine?'<div class="confirmation '+mine.status+'">'+confetti+'<span class="mark" aria-hidden="true">'+(mine.status==='yes'?'✓':mine.status==='maybe'?'◷':'♡')+'</span><strong>'+({yes:"You're going!",maybe:"You're considering",no:"Response received"}[mine.status])+'</strong><p>'+esc(mine.nickname)+' ('+esc(mine.first_name)+')</p>'+personal(items,mine,esc)+(!isClosed?'<button id="change-response" type="button" class="secondary">Change my response</button>':'')+'</div>':'';
+ const content='<section class="hero" style="--theme:'+t.color+';--accent:'+t.accent+'">'+heroArt(e.theme)+'<div class="tag">You’re invited · '+esc(statusLabel(e))+'</div><h1>'+esc(e.title)+'</h1><p>📅 '+esc(thaiDate(e.starts))+'<br>📍 '+esc(e.venue)+'</p>'+(e.deadline?'<small class="muted">RSVP by '+esc(thaiDate(e.deadline))+'</small>':'')+'</section><div class="stats">'+stats(counts(rows))+'</div><div class="row actions"><a class="btn secondary" href="/e/'+event+'/calendar.ics">＋ Calendar</a>'+shareButton(link)+'</div><nav class="tabs" aria-label="Invitation views"><button type="button" data-tab="event" aria-selected="true">Event & RSVP</button><button type="button" data-tab="guests" aria-selected="false">Guest list · '+rows.length+'</button></nav><div data-tab-panel="event"><section class="panel"><h2>Event details</h2><p class="details">'+esc(e.details||'See you there!')+'</p>'+images(imgs)+'</section><section class="panel"><noscript><style>#rsvp-form[hidden]{display:block!important}#change-response{display:none}</style></noscript><h2>Your RSVP</h2>'+(error?'<div class="notice error" role="alert">'+esc(error)+'</div>':'')+confirmed+(isClosed?'<p class="muted">ปิดรับคำตอบแล้ว · RSVP closed.</p>':form)+'</section></div><section class="panel guest-list" data-tab-panel="guests"><div class="row between"><h2>Who’s coming?</h2><a href="/e/'+event+'#guests">Refresh</a></div><p class="muted">'+rows.length+' total responses</p><label for="guest-sort">Sort by</label><select id="guest-sort"><option value="order">Response order</option><option value="alpha">Nickname A–Z</option></select><label for="guest-search">Find a guest</label><input id="guest-search" type="search" placeholder="Search nickname or first name" autocomplete="off"><p id="search-empty" class="search-empty" hidden>No matching names</p>'+list(rows)+'</section>';
+ const setup=items.length&&!isClosed?`;(${eligibility.toString()})(document.querySelector("#rsvp-form"));`:'';
+ return html(layout(e.title,content,false,copyScript+setup),200,extra);
  }
  return errorPage('Page not found.','/',404);
 }

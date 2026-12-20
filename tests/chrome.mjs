@@ -33,7 +33,7 @@ export async function chrome(){
  }
  async function navigation(action){
   const done=new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>reject(Error('navigation timeout')),10000)
+   const timer=setTimeout(async()=>reject(Error('navigation timeout '+JSON.stringify(await js(`[location.pathname,document.body.innerText.slice(0,180),Array.from(document.querySelectorAll(':invalid'),e=>e.name)]`))+' '+errors)),10000)
    load=()=>{clearTimeout(timer);resolve()}
   })
   await action();await done

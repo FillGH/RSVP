@@ -8,7 +8,7 @@ export const legacy='1'.repeat(32)
 export const folder=()=>mkdtempSync(join(tmpdir(),'opencode','rsvp-'))
 export async function runtime(port=0){
  const mf=new Miniflare(convertV4MiniflareOptions({
-  host:'127.0.0.1',port,modules:['worker','living'].map(n=>({type:'ESModule',path:`src/${n}.js`})),
+  host:'127.0.0.1',port,modules:['worker','living','activities'].map(n=>({type:'ESModule',path:`src/${n}.js`})),
   compatibilityDate:'2026-12-16',bindings:{ADMIN_KEY:key},
   d1Databases:{DB:'synthetic-only'},d1Persist:folder()
  }))

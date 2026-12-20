@@ -3,6 +3,11 @@ export const themeKey=k=>Object.hasOwn(THEMES,k)?k:'general';
 export const themeOptions=k=>'<label for="theme">Invitation theme</label><select id="theme" name="theme">'+Object.entries(THEMES).map(([key,t])=>'<option value="'+key+'" '+(themeKey(k)===key?'selected':'')+'>'+t.icon+' '+t.label+'</option>').join('')+'</select>';
 export function heroArt(k){const t=THEMES[themeKey(k)];return '<div class="ambient" aria-hidden="true"><span class="halo"></span><span class="theme-art">'+t.icon+'</span>'+Array.from({length:8},(_,i)=>'<i style="--x:'+(8+i*12)+'%;--y:'+(15+(i*23)%70)+'%;--delay:-'+(i*.7)+'s">'+(i%2?'✦':'·')+'</i>').join('')+'</div>';}
 export const MOTION_CSS=String.raw`
+.activities{overflow-wrap:anywhere}
+.activities summary{cursor:pointer;padding:7px 0}
+.activities form button{margin-top:10px}
+.activities select:disabled{opacity:.5}
+.activities .group{border-top:1px solid var(--line);padding-top:12px}
 .guest-list .names{grid-template-columns:repeat(2,minmax(0,1fr))}
 .guest-list .names li[data-guest-name]{min-width:0;overflow-wrap:anywhere;padding:7px;font-size:.92rem;animation:arrive .2s backwards;animation-delay:var(--delay)}
 .guest-list .names .muted{grid-column:1/-1}
