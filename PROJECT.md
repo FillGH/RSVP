@@ -40,6 +40,8 @@ Risk controls: keep organizer key private, do not post confidential images, do n
 
 ### V1.1 — Owner Integrated UAT PASS; PR preparation authorized
 
+**Pre-PR checkpoint: `0e746719d6805719543bfb350b7ab4f35f90e8d5`** from `f50cf75` on `release/v1.1`. Local packaging, D1 initialization and regression PASS; [evidence and release boundary](docs/V1.1_DESIGN.md#11-owner-approved-pre-pr-amendment). UI remains as accepted at 7062aae. No open pre-PR blockers. Next action only on owner instruction: push `release/v1.1` and open PR against `main`, title “RSVP V1.1: guest experience, custom activities and safe D1 initialization”. Local PR draft `RSVP-v1.1-0e74671-PR.md` in the session temp folder; reconstruct from §11 if unavailable. No auto-merge.
+
 **Accepted local candidate: `7062aae9a43a2067a1819cf8a66ca2092e7dc012`.** After the quota pause the owner explicitly confirmed “ผ่านทั้งระบบ” for integrated guest and organizer UAT. UI/UX accepted with no further changes requested. Resume check at `a528ff18fe2763ff7717b0324b53db3410ddcb92`: authorized lead and branch verified, clean tree, remote refs unchanged, only PROJECT.md changed since candidate, local health returned RSVP 1.1 and all three runtime source hashes matched. Prior local verification retained; no full rerun or claim of individual physical-device, native share or production checks.
 
 WP-M01 through WP-03 complete. Owner requested completion up to a separate Push + PR instruction. Explicit preparation authority: disable only Cloudflare preview branch builds for rsvp, pin the verified existing D1 UUID in this public repo and prepare automatic checked, additive initialization in the Worker. Past events need no manual carry-over; no purge, new DB or remote data operation. This supersedes the separate manual schema-before-code sequence in design §5. Preserve accepted UI and requalify changed initialization and packaging per §11. **Release BLOCKED:** push/PR await owner instruction. Merge, deployment, production D1 operations and AC22 require separate authority; main builds deploy automatically.
@@ -48,11 +50,11 @@ Owner accepted Thai-first contextual confirmation after testing 357cd3f. BL-005 
 
 After trying e6c1391 the owner accepted the [preview interaction](docs/activity-preview.html) at 96e786c and authorized continued V1.1 integration under existing WP-02/03 local-only authority. BL-005 adds organizer-defined single-choice options, optional response, explicit undecided separate from blank, per-option private recap. Keep Living Invitation styling, themes and motion; wrap long answers in selectable cards. Keep attendance and meals independent. See design §§9–10 for additive contract and acceptance.
 
-**Prior candidate 357cd3f582623bf3d099cd54e3c04ae83185af4a**, from 96e786c on release/v1.1. Local integration, regression, migration and restore PASS; [evidence §10](docs/V1.1_DESIGN.md). Thai confirmation follow-up from dbedcca: preview, flows, choices, activities, recovery, guest and five-fixture smoke PASS. In-app demo saved Going for Demo (Sample), then displayed the unsubmitted Not going warning. Next: owner UAT using [README](README.md); AC22 and WP-04 still unauthorized. Earlier server stopped, old temp data left separate. Fresh synthetic server at http://127.0.0.1:8787 from `%TEMP%\opencode\rsvp-vtPLCy`. Availability after session not guaranteed. To stop this instance only:
+**Prior candidate 357cd3f582623bf3d099cd54e3c04ae83185af4a**, from 96e786c on release/v1.1. Local integration, regression, migration and restore PASS; [evidence §10](docs/V1.1_DESIGN.md). Thai confirmation follow-up from dbedcca: preview, flows, choices, activities, recovery, guest and five-fixture smoke PASS. In-app demo saved Going for Demo (Sample), then displayed the unsubmitted Not going warning. Earlier server stopped, old temp data left separate. Pre-PR synthetic server at http://127.0.0.1:8787 from `%TEMP%\opencode\rsvp-NwOysC` (all four JS and four SQL source hashes matched). Availability after session not guaranteed. To stop this instance only:
 
 ```powershell
-$p = Get-CimInstance Win32_Process -Filter "ProcessId=36872 AND ParentProcessId=13232"
-if ($p.Name -eq 'node.exe' -and $p.CommandLine -match 'tests/uat\.mjs' -and $p.CreationDate.ToString('yyyyMMddHHmmss') -eq '20261220140732') { taskkill /PID 36872 /T /F }
+$p = Get-CimInstance Win32_Process -Filter "ProcessId=41828 AND ParentProcessId=36164"
+if ($p.Name -eq 'node.exe' -and $p.CommandLine -match 'tests/uat\.mjs' -and $p.CreationDate.ToString('yyyyMMddHHmmss') -eq '20261220145936') { taskkill /PID 41828 /T /F }
 ```
 
 ### Historical candidate checkpoint — 2026-12-20 12:54 ICT
