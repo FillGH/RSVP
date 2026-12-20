@@ -40,7 +40,7 @@ Risk controls: keep organizer key private, do not post confidential images, do n
 
 ### Owner UAT feedback — custom choices (ready for integrated UAT)
 
-Current local UAT candidate: `7062aae9a43a2067a1819cf8a66ca2092e7dc012`. All three running source hashes matched. Owner review pending.
+Current local UAT candidate: `7062aae9a43a2067a1819cf8a66ca2092e7dc012`. All three running source hashes matched. Owner accepted the UI/UX and requested no further UI changes. Paused ahead of reported quota limit. Resume on release/v1.1 with the authorized lead after rechecking identity, authority and Git state. Preserve the accepted UI; confirm overall integrated UAT disposition with owner. No automatic restart, provider substitution or WP-04 authorization.
 
 Owner accepted Thai-first contextual confirmation after testing 357cd3f. BL-005 / AC11: on leaving Going, show the selected attendance in everyday Thai, the names and saved answers that will be cleared, and the independent choices that will remain. Require explicit confirmation, reset it if the attendance changes, and hide it on returning to Going. Preserve all eligibility, privacy, history and save rules. Guest activity wording only; no bilingual framework or storage change.
 
