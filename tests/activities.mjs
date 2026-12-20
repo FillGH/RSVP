@@ -91,4 +91,29 @@ try{
  }
  assert.deepEqual(await all('SELECT * FROM rsvp_write_guard'),[])
  console.log('concurrent saves, eligibility, archive/restore, cap, closure, deadline, cascade PASS')
+ const other='/admin/event/'+legacy+'/activity'
+ ok(await req(other,admin,{action:'create',config:0,title:'Other event',rule:'onsite'}))
+ const foreign=(await all(`SELECT id FROM rsvp_activities WHERE event_id='${legacy}'`))[0].id
+ const localField='a-'+foreign
+ const draft={nickname:'Other',first_name:'Test',status:'yes',config:1,rev:0,[localField]:'yes'}
+ conflict(await req(old,guest(7),{...draft,[g]:'yes'}))
+ assert(!(await req(old,guest(7))).body.includes(gift.id))
+ const competing=await Promise.all([req(old,guest(7),draft),req(old,guest(8),{...draft,nickname:' ＯＴＨＥＲ '})])
+ assert.equal(competing.filter(r=>r.location?.includes('duplicate')).length,1)
+ const winner=competing.findIndex(r=>r.location?.includes('saved=1'))
+ assert(winner>=0)
+ const who=guest(7+winner)
+ ok(await req(old,who,{config:1,rev:1,status:'maybe',clear:'yes'}))
+ ok(await req(old,who,{config:1,rev:2,status:'no'}))
+ ok(await req(old,who,{config:1,rev:3,status:'maybe'}))
+ ok(await req(old,who,{config:1,rev:4,status:'yes',[localField]:''}))
+ assert.match((await req(old,who)).body,/Other event · Unanswered/)
+ const oldAdmin='/admin/event/'+legacy
+ ok(await req(oldAdmin+'/toggle',admin,{}))
+ conflict(await req(old,who,{config:1,rev:5,status:'yes',[localField]:''}))
+ ok(await req(oldAdmin+'/toggle',admin,{}))
+ await db.prepare("UPDATE events SET deadline=strftime('%Y-%m-%dT%H:%M','now','+7 hours','+2 minutes') WHERE id=?").bind(legacy).run()
+ ok(await req(old,who,{config:1,rev:5,status:'yes',[localField]:'maybe'}))
+ assert.equal((await all(`SELECT count(*) n FROM rsvp_activity_responses WHERE event_id='${legacy}'`))[0].n,1)
+ console.log('cross-event ID, competing normalized names, Maybe clearing, reopen and before deadline PASS')
 }finally{await stop()}

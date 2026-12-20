@@ -1,4 +1,5 @@
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare'
+import {buildSync} from 'esbuild'
 import {mkdtempSync,readFileSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
@@ -6,9 +7,12 @@ import assert from 'node:assert/strict'
 export const key='synthetic-local-organizer-0123456789'
 export const legacy='1'.repeat(32)
 export const folder=()=>mkdtempSync(join(tmpdir(),'opencode','rsvp-'))
-export async function runtime(port=0){
+export async function runtime(port=0,measure=false){
+ const entry=measure?'tests/meter.js':'src/worker.js'
+ const bundle=buildSync({entryPoints:[entry],write:false,format:'esm',bundle:true,keepNames:true,target:'es2022'})
+ const modules=[{type:'ESModule',path:entry,contents:bundle.outputFiles[0].text}]
  const mf=new Miniflare(convertV4MiniflareOptions({
-  host:'127.0.0.1',port,modules:['worker','living','activities'].map(n=>({type:'ESModule',path:`src/${n}.js`})),
+  host:'127.0.0.1',port,modules,
   compatibilityDate:'2026-12-16',bindings:{ADMIN_KEY:key},
   d1Databases:{DB:'synthetic-only'},d1Persist:folder()
  }))
@@ -45,6 +49,6 @@ export function client(url){
  return async (path,cookie='',data,origin=url)=>{
   const r=await fetch(url+path,{redirect:'manual',headers:{cookie,origin},method:data?'POST':'GET',
    body:data instanceof FormData?data:data&&new URLSearchParams(data)})
-  return {status:r.status,body:await r.text(),location:r.headers.get('location'),cookie:r.headers.get('set-cookie')?.split(';')[0]}
+  return {status:r.status,body:await r.text(),location:r.headers.get('location'),cookie:r.headers.get('set-cookie')?.split(';')[0],queries:r.headers.get('X-Queries')}
  }
 }

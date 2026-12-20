@@ -24,18 +24,21 @@ try{
  assert.deepEqual(await js(`[nickname,first_name].map(i=>[i.placeholder,i.value,getComputedStyle(i,'::placeholder').fontStyle])`),[['ex.Phil','','italic'],['ex.Apichart','','italic']])
  assert.match(await js('document.body.innerText'),/01:05(?!.*ICT)/)
  await js(`document.querySelector('[data-tab=guests]').click()`)
+ assert.equal(await js(`getComputedStyle(document.querySelector('[data-guest-name]')).animationName`),'arrive')
  const order=()=>js(`Array.from(document.querySelectorAll('[data-guest-name]:not([hidden])'),e=>e.dataset.nick).join('')`)
  assert.equal(await order(),'azdb')
  assert.equal(await js(`document.querySelectorAll('.names small').length`),2)
- await js(`document.querySelector('[data-guest-name] span').textContent='ทดสอบ'.repeat(8)+'W'.repeat(60);void 0`)
+ await js(`var sample=document.querySelector('[data-guest-name] span'),original=sample.innerHTML;sample.textContent='ทดสอบ'.repeat(8)+'W'.repeat(60);void 0`)
  for(const w of [320,360,390,430,1280]){
   await size(w)
   assert.deepEqual(await js(`[document.documentElement.scrollWidth-document.documentElement.clientWidth, getComputedStyle(document.querySelector('.names')).gridTemplateColumns.split(' ').length,document.querySelectorAll('.group').length]`),[0,w===320?1:2,3])
  }
+ await js(`sample.innerHTML=original;void 0`)
  const before=c.requests()
  await js(`var s=document.querySelector('#guest-sort'),q=document.querySelector('#guest-search');s.value='alpha';s.dispatchEvent(new Event('change'))`)
  assert.equal(await order(),'abdz')
- for(const [value,result] of [['xyz',''],['fixture','bdz'],['','abdz']]){
+ assert.equal(await js(`document.querySelector('.names').getAnimations().length>0`),true)
+ for(const [value,result] of [['xyz',''],['legacy',''],['fixture','abdz'],['','abdz']]){
   await js(`q.value='${value}';q.dispatchEvent(new Event('input'))`)
   assert.equal(await order(),result)
   assert.equal(await js(`document.querySelector('#search-empty').hidden`),!!result)
@@ -44,6 +47,10 @@ try{
  await js(`document.querySelector('[data-tab=event]').click()`)
  assert.equal(await js(`document.querySelector('.guest-list').hidden`),true)
  assert.equal(c.requests(),before)
+ await js(`document.querySelector('[data-tab=guests]').click()`)
+ await go(url+'/')
+ await c.submit('history.back()')
+ assert.equal(await js(`document.querySelector('.guest-list').hidden`),false)
  console.log('browser order, search, tabs, responsive, placeholders PASS')
  for(const theme of ['general','gift','retirement','celebration','dinner','birthday']){
   await db.prepare('UPDATE event_themes SET theme=?').bind(theme).run()
@@ -64,5 +71,9 @@ try{
  assert.equal(await js(`!!document.querySelector('.toast')`),false)
  assert.match(await js('document.body.innerText'),/changed/)
  assert.deepEqual(c.errors,[])
+ const tie='rsvp_guest='+'8'.repeat(32)
+ assert.match((await request(path,tie,{nickname:'D',first_name:'Alpha',status:'yes'})).location,/saved/)
+ await go(url+path+'?refresh=1#guests')
+ assert.deepEqual(await js(`var select=document.querySelector('#guest-sort');select.value='alpha';select.dispatchEvent(new Event('change'));Array.from(document.querySelectorAll('[data-nick=d]'),el=>el.dataset.first)`),['alpha','fixture'])
  console.log('six themes, pause, reduced motion, success and stale rejection PASS')
 }finally{c?.close();await stop()}

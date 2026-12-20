@@ -128,7 +128,7 @@ export function choices(items,esc){
  ${clear?`<label class="notice"><input style="width:auto" type="checkbox" name="clear" value="yes">
  Confirm clearing active On-site answers if I change to Maybe or Not going. Independent answers stay saved.</label>`:''}</section>`
 }
-export function eligibility(form){
+export const eligibility=String.raw`(function eligibility(form){
  const clear=form.elements.clear
  function update(){
   const status=form.elements.status.value
@@ -145,4 +145,4 @@ export function eligibility(form){
  }
  form.querySelectorAll('[name=status]').forEach(input=>input.addEventListener('change',update))
  update()
-}
+})`

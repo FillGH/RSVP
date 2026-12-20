@@ -35,3 +35,5 @@ V1.0 UI review observations (card alignment, manage-page whitespace, duplicate e
 
 ## Work packages
 WP-00 documents only; WP-M01 governance; WP-01 UI plus order metadata; WP-02 accepted activities after D1 proof; WP-03 integrated local verification; WP-04 requires separate approval.
+
+2026-12-20 local disposition: BL-001–005 implemented and verified for integrated owner UAT. BL-006 local migration/recovery verified; production controls pending WP-04. See PROJECT and design §8 for evidence. Original WP-00 table preserved.
