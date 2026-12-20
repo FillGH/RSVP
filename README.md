@@ -1,6 +1,8 @@
 # RSVP. — Good times, together.
 
-Living Invitation V1.0 — operating baseline; owner reported UAT complete 2026-12-17. This development branch contains V1.1 WP-00 documentation only. Mobile-first invitations and a private desktop organizer recap. No guest accounts. Cloudflare Workers + D1 only.
+Living Invitation V1.0 — operating baseline; owner reported UAT complete 2026-12-17. V1.1 local development only. Mobile-first invitations and a private desktop organizer recap. No guest accounts. Cloudflare Workers + D1 only.
+
+Starter Kit v0.4 → targeted v0.5: README (use), PROJECT (decisions), AGENTS (rules). DEFINE → DESIGN → BUILD → VERIFY → OPERATE → LEARN. Ready to Build and Ready to Release gates in PROJECT. Eight mandatory rule groups in AGENTS; risk-triggered controls required, optional capabilities selected for value.
 
 ## Current production
 https://rsvp.phil-tbm.workers.dev — existing Worker rsvp, binding DB -> rsvp-db. Do not recreate or rebind the database. Existing event URLs and ADMIN_KEY stay unchanged. V1.1 is not deployed.
@@ -25,9 +27,9 @@ Create a temporary event with theme and image. On a phone open the guest link, s
 
 ## V1.1 development handover
 - [PROJECT.md](PROJECT.md): engineering baseline and authority; [BACKLOG.md](BACKLOG.md): six frozen design inputs; [Technical Design](docs/V1.1_DESIGN.md): schema/write/migration and 22 ACs.
-- Branch release/v1.1, base ea7e5d17f4a569473837b3ee16cea606ee50f067. WP-00 documents only. Feature implementation, merge, migration and deploy require separate authorization. Do not deploy development branch or use production D1 for tests. Check Cloudflare branch build settings before later runtime changes; no preview deployment authorized.
+- Branch release/v1.1, base ea7e5d17f4a569473837b3ee16cea606ee50f067. Local WP-M01 through WP-03 authorized. No push, merge, preview or production deployment. Verify branch triggers before any remote change.
 - When authorized, use npm install, npm run check, and wrangler dev --local with isolated temporary persistence and synthetic data only. No --remote, production credentials or production guest data in development. Put a synthetic ADMIN_KEY in untracked .dev.vars. Current runtime files unchanged in WP-00.
 - Release: verify existing database UUID/binding, export before consequential migration, verify recovery, additive migration only, reconcile old data, preserve links/cookies and no destructive rollback. Free-tier quotas apply across account. See design for release gates.
 
 ## Status
-V1.0 deployment and operational screenshots supplied by owner; UAT completion reported 2026-12-17. Not every historical AC was independently witnessed. V1.1 runtime AC01–22 NOT TESTED, implementation not approved. No new production version claimed.
+See PROJECT for current evidence and remaining release gates.

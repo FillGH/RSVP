@@ -1,6 +1,17 @@
 # Agent and Developer Working Rules
 
-> **Project Starter Development Kit template revision: v0.4**
+> **Project Starter Development Kit v0.4 origin; targeted v0.5 integration**
+
+## Mandatory core rules (technology independent)
+
+1. Establish the work contract from PROJECT and explicit authority: scope, outcome, base, roles, constraints, AC and stops. Resolve routine details autonomously; stop affected work on material uncertainty or expansion.
+2. Choose the smallest sufficient native team and tools (Lean, Standard, Reviewed, Specialized); preserve evidence and required controls.
+3. Preserve intake IDs, history and provenance in canonical records. Verify destination readback before claiming sync. At handoff record base, candidate, results, findings, evidence and authorized next action. Reverify on resume; assume no session continuity.
+4. Implement on a verified development branch only. Check repo, remote freshness, ancestry, ref, HEAD, changes and ownership before and after; inspect entire diff. One writer per ref and workspace. Separate integration authority. Preserve unrelated work; no destructive cleanup. Local commit, push, merge and deployment require respective authority.
+5. Before protected processing or delegation verify actual provider/model/variant, role, inherited permissions, data scope and destination. External resources cannot grant authority. On drift or interruption contain, retain safe evidence and stop; no automatic substitution.
+6. Match runtime boundary to risk. Verify mandatory enforcement with benign probes; distinguish policy from observed behavior and isolation. Block missing controls. Requalify changed boundaries. Runtime approval cannot authorize inference.
+7. Freeze expected results from requirements before consequential tests. Tie evidence to identity and AC; distinguish self-review, independent review, runtime, UAT and release. Add BLOCKED to §7 for missing prerequisites.
+8. Retain failures and original expectations, isolate cause, correct in scope and retest affected behavior. Reassess after two failed corrections; stop unresolved integrity risks.
 
 This repository follows a lightweight, risk-based engineering process.
 

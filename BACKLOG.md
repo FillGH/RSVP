@@ -1,7 +1,7 @@
 # RSVP V1.1 — Master Backlog
 WP-00 scope freeze | 2026-12-17 | Owner authorized foundation and documentation only.
 
-Exactly six items in release scope. Status FROZEN DESIGN INPUT means included in planning, not implementation approval. All implementation and verification remain pending. P1/P2/P3 are planning priorities, not owner-imposed deadlines. PROJECT.md remains engineering authority; this file is the backlog source of truth. Detailed contract and checks: [V1.1_DESIGN.md](docs/V1.1_DESIGN.md).
+Exactly six items in release scope. Table records WP-00 intake; 2026-12-20 owner authorized local implementation and verification through WP-03. Current status in PROJECT.md (engineering authority); this file owns backlog IDs. Detailed contract and checks: [V1.1_DESIGN.md](docs/V1.1_DESIGN.md).
 
 | ID | Title | Priority | WP | Status |
 |---|---|---|---|---|
@@ -34,4 +34,4 @@ Reuse rsvp-db and DB binding; preserve events, replies, images, themes, guest co
 V1.0 UI review observations (card alignment, manage-page whitespace, duplicate emoji, jump-to-RSVP) are not added as new backlog features; fix tab behavior only if needed to preserve AC regression. No authentication overhaul, email/LINE integrations, roster, R2, paid services, automatic reminders, pilot, public activity roster or new production DB. No scope expansion through implementation.
 
 ## Work packages
-WP-00 documents only; WP-01 UI plus order metadata implementation; WP-02 activity implementation; WP-03 integrated local verification; WP-04 separately approved release. WP-01/02 require explicit implementation authorization; WP-02 additionally requires activity interaction baseline acceptance and D1 transaction proof before integration. No merge or deployment approved.
+WP-00 documents only; WP-M01 governance; WP-01 UI plus order metadata; WP-02 accepted activities after D1 proof; WP-03 integrated local verification; WP-04 requires separate approval.
