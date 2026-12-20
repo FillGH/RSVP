@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import {runtime,seed,migrate,key,client,legacy} from './local.mjs'
+import {chrome} from './chrome.mjs'
+const {url,db,stop}=await runtime(),req=client(url)
+let c
+try{
+ await seed(db);await migrate(db)
+ assert.equal((await req('/admin/new')).status,403)
+ assert.equal((await req('/admin/auth','',{key:'wrong'})).status,403)
+ assert.equal((await req('/admin/auth','',{key},'null')).status,403)
+ const admin=await req('/admin/auth','',{key})
+ assert.equal((await req('/admin/new',admin.cookie,{},'https://invalid.example')).status,403)
+ assert.equal((await req('/e/'+legacy,'rsvp_guest='+'2'.repeat(32),{status:'no'},'null')).status,403)
+ c=await chrome()
+ const {js,submit,go,size}=c
+ await size(1366);await go(url+'/admin')
+ await submit(`document.querySelector('#key').value='${key}';document.querySelector('#auth').submit()`)
+ assert.match(await js('document.body.innerText'),/Gatherings/)
+ await go(url+'/admin/new')
+ await submit(`var f=document.querySelector('form[data-images]'),d=new DataTransfer();
+ d.items.add(new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='),x=>x.charCodeAt(0))],'sample.png',{type:'image/png'}));
+ f.elements.photos.files=d.files;f.elements.title.value='Activity lab';f.elements.starts.value='2030-01-01T01:05';f.elements.venue.value='Lab';f.requestSubmit()`)
+ const back=await js('location.pathname'),link=await js('document.querySelector(".linkbox").value')
+ assert.match(link,/\/e\/[a-f0-9]{32}$/)
+ assert.equal(await js('document.querySelector("img").naturalWidth'),1)
+ await submit(`var f=document.querySelector('form[data-images]');f.elements.venue.value='Edited';f.requestSubmit()`)
+ for(const [title,rule] of [['Gift','independent'],['Workshop','onsite']]){
+  await submit(`var f=document.querySelector('.activities form');f.elements.title.value='${title}';f.elements.rule.value='${rule}';f.requestSubmit()`)
+ }
+ assert.match(await js('document.body.innerText'),/2\/5 active/)
+ console.log('auth, Origin, create, image, edit and activity setup PASS')
+ await size(360);await go(link)
+ assert.match(await js('document.body.innerText'),/Edited/)
+ await js(`document.querySelector('.images img').scrollIntoView(); document.querySelector('.images img').decode().then(()=>true)`)
+ assert.equal(await js(`document.documentElement.scrollWidth`),360)
+ await js(`window.shared='';Object.defineProperty(navigator,'share',{configurable:true,value:async o=>shared=o.url});document.querySelector('[data-share]').click()`)
+ assert.equal(await js('shared'),link)
+ await js(`delete navigator.share;Object.defineProperty(navigator,'share',{value:null});Object.defineProperty(navigator,'clipboard',{value:{writeText:async v=>window.copied=v}});document.querySelector('[data-share]').click()`)
+ assert.equal(await js('copied'),link)
+ await submit(`nickname.value='Local';first_name.value='Sample';document.querySelector('[name=status][value=yes]').click();document.querySelectorAll('.activities select').forEach(s=>s.value='yes');document.querySelector('#rsvp-form').requestSubmit()`)
+ assert.match(await js('document.body.innerText'),/Workshop · ร่วมกิจกรรม/)
+ assert.equal(await js('!!document.querySelector(".confetti")'),true)
+ await js(`document.querySelector('#change-response').click();document.querySelector('[name=status][value=no]').click()`)
+ assert.deepEqual(await js(`var f=document.querySelector('#rsvp-form');[f.checkValidity(),f.elements.clear.required,f.querySelector('[data-onsite]').disabled]`),[false,true,true])
+ assert.match(await js(`f.querySelector('.clear-notice').innerText`),/ไม่เข้าร่วม[\s\S]*Workshop — ร่วมกิจกรรม[\s\S]*คำตอบที่จะเก็บไว้[\s\S]*Gift — ร่วมกิจกรรม/)
+ await submit(`f.elements.clear.click();f.requestSubmit()`)
+ assert.match(await js('document.body.innerText'),/Gift · ร่วมกิจกรรม[\s\S]*Workshop · เฉพาะคนที่มางาน/)
+ await submit(`document.querySelector('#change-response').click();document.querySelector('[name=status][value=yes]').click();document.querySelector('#rsvp-form').requestSubmit()`)
+ assert.match(await js('document.body.innerText'),/Workshop · ยังไม่ได้ตอบ/)
+ await size(1366);await go(url+back)
+ assert.match(await js('document.body.innerText'),/Expected meals: 1/)
+ await js(`Object.defineProperty(navigator,'clipboard',{value:{writeText:async v=>window.copied=v}});document.querySelector('.activities details button').click()`)
+ assert.equal(await js('copied'),'Local (Sample)')
+ await js(`Array.from(document.querySelectorAll('[data-copy]')).find(b=>b.textContent==='Copy recap').click()`)
+ assert.match(await js('copied'),/Total responses: 1/)
+ await c.send('Network.clearBrowserCookies')
+ await go(link)
+ assert.equal(await js(`nickname.value=' LOCAL ';first_name.value='Sample';nickname.dispatchEvent(new Event('input'));!document.querySelector('#duplicate-warning').hidden`),true)
+ assert.deepEqual(c.errors,[])
+ console.log('mobile change, confirmation, desktop recap/copy, duplicate warning, share adapters PASS')
+}finally{c?.close();await stop()}

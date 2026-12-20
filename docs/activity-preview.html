@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>RSVP · ทดลองตั้งคำตอบกิจกรรม</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ef;color:#203d35;font:16px/1.55 "Leelawadee UI",Tahoma,sans-serif}
+main{max-width:1050px;margin:auto;padding:20px}
+header,.line,.actions,.item,nav{display:flex;align-items:center;gap:10px}
+header,.line{justify-content:space-between;flex-wrap:wrap}
+header b{font: bold 38px Georgia;letter-spacing:-2px}
+small,.sub{color:#576d63;font-size:14px}
+nav{margin:18px 0;flex-wrap:wrap}
+button,textarea,select{font:inherit;color:inherit;border:1px solid #cddbd2;border-radius:12px;padding:10px 13px;background:white}
+button{cursor:pointer;font-weight:600;min-height:44px}
+button:hover{border-color:#387760}
+button[aria-pressed=true],.primary{background:#203d35;color:white;border-color:#203d35}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #bd7b27;outline-offset:2px}
+.layout{display:grid;grid-template-columns:1.08fr 1fr;gap:22px;align-items:start}
+section{background:white;border:1px solid #dce4db;border-radius:24px;padding:24px;min-width:0;overflow-wrap:anywhere}
+.guest{max-width:490px;margin:auto}
+.hero{background:#203d35;color:white;border-radius:18px;padding:18px 20px;margin-bottom:20px}
+.hero small{color:#eed09b}
+h1,h2,h3,p{margin:0 0 10px}
+h1,h2{font-size:22px}h3,legend{font-size:17px;font-weight:700}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:8px}
+textarea,select{display:block;width:100%;min-width:0;margin:6px 0;resize:vertical}
+textarea{line-height:1.4}
+.item>span{color:#576d63;min-width:1em}
+.item button{color:#994138}
+.actions{flex-wrap:wrap;margin-top:15px}
+.actions .primary{flex:1}
+.choice{display:flex;align-items:flex-start;gap:10px;border:1px solid #dce4db;border-radius:14px;padding:12px;margin-top:9px;cursor:pointer;line-height:1.5}
+.choice:has(input:checked){background:#eaf4ed;border-color:#387760}
+input{flex:none;accent-color:#24614b;width:18px;height:18px;margin:3px 0 0}
+.attendance{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:18px}
+.attendance label{display:grid;justify-items:center;font-size:14px;padding:10px 3px}
+.link{border:none;background:none;color:#38634f;text-decoration:underline;padding:5px 0;font-size:14px}
+.note{border-radius:12px;padding:12px;background:#f7f2e5;margin:12px 0}
+.recap{max-width:760px;margin:auto}
+.result{border-top:1px solid #dce4db;padding:14px 0}
+.result strong{font-size:21px}
+.result .line{display:grid;grid-template-columns:1fr auto}
+output{display:block;color:#22613d;margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:780px){.layout{display:block}.layout .guest{display:none}main{padding:12px}section{padding:16px}nav{gap:6px}nav button{font-size:14px;padding:8px;flex:1}header b{font-size:30px}}
+</style>
+<main>
+ <header><b>rsvp.</b><small>Preview · ข้อมูลจำลอง ล้างเมื่อรีเฟรช</small></header>
+ <nav aria-label="มุมมอง">
+  <button data-view="editor">ตั้งกิจกรรม</button>
+  <button data-view="guest">ลองตอบ</button>
+  <button data-view="recap">สรุปผู้จัด</button>
+ </nav>
+ <div id="workspace">
+  <section id="editor">
+   <h1>ตั้งคำถามกิจกรรม</h1>
+   <p class="sub">Independent · ทุกคนตอบได้ แม้ไม่ได้มางาน</p>
+   <p id="locked" class="note" hidden>มีคำตอบแล้ว จึงล็อกข้อความไว้เพื่อรักษาความหมายเดิม หากต้องการเริ่มทดลองใหม่ให้รีเฟรชหน้า</p>
+   <fieldset id="builder">
+    <label>คำถาม<textarea id="question" rows="2" required>ต้องการร่วมแลกของขวัญและทานอาหารร่วมกันไหม?</textarea></label>
+    <div class="line"><h3>ตัวเลือกคำตอบ</h3><small>เลือกได้ 1 ข้อ · ไม่บังคับ</small></div>
+    <div id="options"></div>
+    <button type="button" class="link" id="add">＋ เพิ่มตัวเลือก</button>
+   </fieldset>
+   <p id="error" role="alert" class="note" hidden>กรุณาใส่คำถามและอย่างน้อย 2 ตัวเลือก โดยไม่เว้นว่างหรือใช้ข้อความซ้ำกัน</p>
+   <div class="actions"><button class="primary" id="try">ลองตอบเป็นแขก →</button></div>
+  </section>
+  <section class="guest" id="guest">
+   <div class="hero"><small>GIFT EXCHANGE · ตัวอย่าง</small><h2>🎁 งานเลี้ยงส่งท้ายปี</h2></div>
+   <div id="switcher"><label>ผู้ตอบจำลอง<select id="person"><option>Alpha</option><option>Bravo</option><option>Charlie</option><option>Delta</option></select></label></div>
+   <form id="reply">
+    <fieldset><legend>มาร่วมงานไหม?</legend><div class="attendance" id="attendance"></div></fieldset>
+    <fieldset><legend id="prompt"></legend>
+     <small>เลือกได้ 1 ข้อ หรือเว้นไว้ก่อนก็ได้ · ตอบได้แม้ไม่ได้มางาน</small>
+     <div id="answers"></div>
+     <button type="button" id="clear" class="link">ล้างตัวเลือกกิจกรรม</button>
+    </fieldset>
+    <div class="actions"><button id="save" class="primary">บันทึกคำตอบจำลอง</button></div>
+    <output id="saved" role="status"></output>
+   </form>
+  </section>
+ </div>
+ <section class="recap" id="recap" hidden>
+  <h2>สรุปสำหรับผู้จัดงาน</h2>
+  <p id="totals"></p><p class="note" id="meals"></p>
+  <h3 id="heading"></h3><div id="results"></div>
+  <div class="actions"><button id="again">ลองตอบอีกคน</button><button id="reset" class="link">เริ่มใหม่ทั้งหมด</button></div>
+ </section>
+</main>
+<script>
+const byId=id=>document.getElementById(id)
+const options=byId('options'), person=byId('person'), form=byId('reply')
+const attendance=['Going','Maybe','Not going']
+const responses=new Map()
+let view='editor'
+function addOption(value){
+ const row=document.createElement('div')
+ row.className='item'
+ row.innerHTML='<span></span><textarea rows="2" required></textarea><button type="button">ลบ</button>'
+ row.querySelector('textarea').value=value
+ row.querySelector('button').onclick=()=>{row.remove();render()}
+ options.append(row)
+ return row.querySelector('textarea')
+}
+;['มาร่วมแลกของขวัญและทานอาหารด้วยกัน','ส่งของขวัญไปร่วมอย่างเดียว','ร่วมทานอาหาร แต่ไม่ได้แลกของขวัญ','ยังไม่ตัดสินใจ'].forEach(addOption)
+const titles=()=>Array.from(options.querySelectorAll('textarea'),t=>t.value.trim())
+const question=()=>byId('question').value.trim()
+function radio(parent,name,text,value,checked){
+ const label=document.createElement('label'),input=document.createElement('input')
+ label.className='choice'
+ input.type='radio';input.name=name;input.value=value;input.checked=checked
+ input.required=name==='status'
+ label.append(input,document.createTextNode(text))
+ parent.append(label)
+}
+function render(){
+ const items=titles(),entry=responses.get(person.value)
+ const valid=!!question()&&items.length>=2&&items.every(Boolean)&&new Set(items.map(t=>t.normalize('NFKC').toLowerCase())).size===items.length
+ byId('error').hidden=valid
+ byId('try').disabled=!valid
+ byId('builder').disabled=responses.size>0
+ byId('locked').hidden=!responses.size
+ Array.from(options.children).forEach((row,i)=>{
+  row.firstChild.textContent=i+1
+  row.querySelector('textarea').ariaLabel='ตัวเลือกที่ '+(i+1)
+  row.querySelector('button').disabled=items.length<=2
+  row.querySelector('button').ariaLabel='ลบตัวเลือกที่ '+(i+1)
+ })
+ for(const button of document.querySelectorAll('[data-view]')){
+  button.disabled=!valid&&button.dataset.view!=='editor'
+  button.setAttribute('aria-pressed',button.dataset.view===view)
+ }
+ byId('workspace').hidden=view==='recap'
+ byId('workspace').className=view==='editor'?'layout':''
+ byId('editor').hidden=view!=='editor'
+ byId('recap').hidden=view!=='recap'
+ byId('switcher').hidden=byId('save').hidden=view!=='guest'
+ byId('prompt').textContent=byId('heading').textContent=question()
+ byId('attendance').replaceChildren();byId('answers').replaceChildren()
+ attendance.forEach(s=>radio(byId('attendance'),'status',s,s,entry?.status===s))
+ items.forEach((t,i)=>radio(byId('answers'),'answer',t,String(i),entry?.answer===String(i)))
+ byId('save').textContent=entry?'แก้ไขคำตอบจำลอง':'บันทึกคำตอบจำลอง'
+ byId('saved').textContent=''
+ const rows=Array.from(responses.values())
+ const count=s=>rows.filter(r=>r.status===s).length
+ byId('totals').textContent=`ตอบแล้ว ${rows.length} คน · `+attendance.map(s=>s+' '+count(s)).join(' · ')
+ byId('meals').textContent=`คาดการณ์อาหาร ${count('Going')} คน · นับจาก Going เท่านั้น`
+ byId('results').replaceChildren()
+ ;[...items,'ยังไม่ตอบกิจกรรม'].forEach((title,i)=>{
+  const names=rows.filter(r=>r.answer===(i===items.length?null:String(i))).map(r=>r.name)
+  const group=document.createElement('div')
+  group.className='result'
+  group.innerHTML='<div class="line"><b></b><strong></strong></div><small></small>'
+  group.querySelector('b').textContent=title
+  group.querySelector('strong').textContent=names.length
+  group.querySelector('small').textContent=names.join(', ')||'—'
+  byId('results').append(group)
+ })
+}
+function show(next){view=next;render();window.scrollTo(0,0)}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view))
+byId('builder').oninput=render
+byId('add').onclick=()=>{const field=addOption('');render();field.focus()}
+byId('try').onclick=()=>show('guest')
+person.onchange=render
+byId('clear').onclick=()=>{for(const el of form.querySelectorAll('[name=answer]'))el.checked=false;byId('saved').textContent=''}
+form.onchange=()=>{byId('saved').textContent=''}
+form.onsubmit=e=>{
+ e.preventDefault()
+ if(view!=='guest')return
+ const data=new FormData(form)
+ responses.set(person.value,{name:person.value,status:data.get('status'),answer:data.get('answer')})
+ render()
+ byId('saved').textContent='บันทึกคำตอบของ '+person.value+' แล้ว · เปิด “สรุปผู้จัด” เพื่อดูผล'
+}
+byId('again').onclick=()=>{person.selectedIndex=(person.selectedIndex+1)%person.length;show('guest')}
+byId('reset').onclick=()=>{if(confirm('ล้างคำตอบและเริ่มตัวอย่างใหม่ทั้งหมด?'))location.reload()}
+render()
+</script>
+</html>
