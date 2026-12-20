@@ -25,7 +25,7 @@ Keep six themes, ambient motion, pause persistence and reduced-motion; add short
 Exact example strings ex.Phil and ex.Apichart; subdued italic placeholder, distinct from entered value, labels unchanged. No prefilled personal data. AC07.
 
 ## BL-005 — Lean Custom Activities
-**Owner UAT refinement (V1.1, preview only):** allow a custom question and single-select options alongside the original template. See design §9. Previous candidate scope follows.
+**Owner UAT refinement (V1.1, accepted interaction and local integration):** allow a custom question and single-select options alongside the original template. See design §§9–10. Previous candidate scope follows.
 
 Optional activities per event (zero by default; max five active; archival lifecycle, not delete). Organizer creates a short title and Independent or On-site Only rule; attendance retains Going/Maybe/Not going. Eligible activity response Joining/Maybe/Not joining, explicit selection optional; absent response = Unanswered, never inferred. Independent allows any attendance; On-site Only requires Going, otherwise Not eligible (derived, not a response). Separate activity counts/list in Organizer Recap only; public guest list remains attendance-only. Meals = attendance Going, not a new count field. Participants may overlap across activities; never sum as unique people. Changes to attendance and activities atomic. Preserve legacy forms and existing event links; stale forms with changed configuration rejected without write and refreshed. Do not silently remove activity choices. AC08–16. See design for proposed interaction rules and technical gates.
 

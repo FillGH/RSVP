@@ -8,12 +8,16 @@ try{
  const {js,size,go,send}=c
  for(const scheme of ['light','dark']){
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:scheme}]})
-  for(const [id,n] of [[legacy,0],['2'.repeat(32),1],['3'.repeat(32),2]]){
+  for(const [id,n] of [[legacy,0],['2'.repeat(32),1],['3'.repeat(32),2],['7'.repeat(32),0]]){
    await size(390);await go(url+'/e/'+id)
    assert.deepEqual(await js(`[document.querySelectorAll('.activities select').length, document.documentElement.scrollWidth,document.querySelector('[data-count]').dataset.count]`),[n,390,'1'])
    if(n===2){
     assert.equal(await js(`document.querySelector('[data-onsite]').disabled`),true)
     assert.equal(await js(`document.querySelector('[name=status][value=yes]').click(); document.querySelector('[data-onsite]').disabled`),false)
+   }
+   if(id.startsWith('7')){
+    assert.equal(await js(`document.querySelectorAll('.answer-card').length`),4)
+    assert.equal(await js(`document.querySelector('[name=status][value=no]').click();document.querySelectorAll('.answer-card')[1].click();document.querySelector('.answer-card:has(:checked)').innerText`),'ส่งของขวัญไปร่วมอย่างเดียว')
    }
    await js(`document.querySelector('[data-tab=guests]').click()`)
    assert.match(await js('document.body.innerText'),/Alpha \(Fixture\)/)
@@ -28,5 +32,8 @@ try{
  await go(url+'/admin/event/'+'3'.repeat(32))
  assert.match(await js('document.body.innerText'),/Expected meals: 1/)
  assert.deepEqual(c.errors,[])
- console.log('Wrangler local: three fixtures, light/dark preference, guest controls, organizer recap PASS')
+ await go(url+'/admin/event/'+'7'.repeat(32)+'#activities')
+ assert.equal(await js(`var fmt=document.querySelector('[name=format]');fmt.value='custom';fmt.dispatchEvent(new Event('change'));document.querySelector('[data-add]').click();document.querySelectorAll('.activity-builder textarea').length`),3)
+ assert.deepEqual(c.errors,[])
+ console.log('Wrangler local: four fixtures, light/dark preference, choice cards, organizer builder and recap PASS')
 }finally{c.close()}

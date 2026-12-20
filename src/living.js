@@ -8,6 +8,29 @@ export const MOTION_CSS=String.raw`
 .activities form button{margin-top:10px}
 .activities select:disabled{opacity:.5}
 .activities .group{border-top:1px solid var(--line);padding-top:12px}
+.activities fieldset{border:0;margin:0;padding:0;min-width:0}
+.activities legend{font-size:17px;font-weight:700;line-height:1.55;max-width:100%;padding:0;margin:8px 0 3px}
+.question{margin:20px 0;border-top:1px solid var(--line);padding-top:18px;color:var(--choice)}
+.question .pill{background:color-mix(in srgb,var(--tint) 35%,white)}
+.answer-card,.skip{display:flex;gap:12px;align-items:center;font-weight:500;cursor:pointer}
+.answer-card{margin:10px 0 0;padding:13px 14px;border:1px solid var(--line);border-radius:15px;font-size:16px;transition:background .2s,border-color .2s,box-shadow .2s}
+.answer-card input,.skip input{flex:none;accent-color:var(--choice);width:18px;height:18px;margin:0}
+.answer-card span{min-width:0}
+.answer-card:has(:checked){border-color:var(--choice);background:color-mix(in srgb,var(--tint) 24%,white);box-shadow:inset 0 0 0 1px var(--choice)}
+.answer-card:has(:checked) input{animation:pop .2s ease-out}
+.skip{padding:6px 14px;color:var(--muted)}
+.question fieldset:disabled .answer-card,.question fieldset:disabled .skip{display:none}
+.activity-builder,.activities .activity-recap{background:#f6f8f5;border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0}
+.activity-builder{margin-bottom:16px}
+.activity-builder label{margin-top:0}
+.activity-builder input,.activity-builder select,.activity-builder textarea{margin:6px 0 10px}
+.activities .activity-recap{margin:0;background:white}
+.activity-recap h3{margin-top:12px}
+.activity-recap details{border-top:1px solid var(--line);padding:4px 0}
+.option-row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.option-row textarea{margin:0;font-size:16px}
+.option-row button[data-remove]{margin:0;padding:8px;min-width:40px;background:transparent;color:var(--no);font-size:22px}
+.option-editor small{display:block;margin:8px 0}
 .guest-list .names{grid-template-columns:repeat(2,minmax(0,1fr))}
 .guest-list .names li[data-guest-name]{min-width:0;overflow-wrap:anywhere;padding:7px;font-size:.92rem;animation:arrive .2s backwards;animation-delay:var(--delay)}
 .guest-list .names .muted{grid-column:1/-1}
@@ -20,6 +43,35 @@ button:active,.btn:active{transform:scale(.97)}
 `;
 // Keep client code literal: Worker bundlers can inject module-local helpers into function.toString().
 export const UI_SCRIPT=String.raw`(function browser(){
+ document.querySelectorAll('.option-editor').forEach(editor=>{
+  const form=editor.form,format=form.elements.format
+  const list=editor.querySelector('[data-options]'),add=editor.querySelector('[data-add]')
+  function refresh(){
+   editor.hidden=editor.disabled=!!format&&format.value!=='custom'
+   const seen=new Set()
+   Array.from(list.children).forEach((row,i)=>{
+    const field=row.querySelector('textarea'),remove=row.querySelector('button')
+    const text=field.value.trim().replace(/\s+/g,' ').normalize('NFKC').toLowerCase()
+    field.placeholder=field.ariaLabel='ตัวเลือกที่ '+(i+1)
+    field.setCustomValidity(!text?'กรุณาใส่ตัวเลือก':seen.has(text)?'ตัวเลือกนี้ซ้ำกัน':'')
+    seen.add(text)
+    remove.disabled=list.children.length<=2
+    remove.ariaLabel='ลบตัวเลือกที่ '+(i+1)
+   })
+   add.disabled=list.children.length>=12
+  }
+  format?.addEventListener('change',refresh)
+  list.addEventListener('input',refresh)
+  list.addEventListener('click',e=>{
+   if(e.target.matches('[data-remove]')){e.target.parentElement.remove();refresh()}
+  })
+  add.addEventListener('click',()=>{
+   const row=list.firstElementChild.cloneNode(true),field=row.querySelector('textarea')
+   field.value=''
+   list.append(row);refresh();field.focus()
+  })
+  refresh()
+ })
  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const toggle=$('#motion-toggle'); let paused=false;
