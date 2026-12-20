@@ -38,9 +38,16 @@ Risk controls: keep organizer key private, do not post confidential images, do n
 
 **V1.1 — 2026-12-20 owner batch authorization supersedes WP-00 implementation holds.** FillGH/RSVP release/v1.1 starts at d04bc1a025c47ed216048d642cebc1dc4e3baadd (WP-00, documentation only). BACKLOG.md owns six frozen IDs. Ready to Build: accepted [design](docs/V1.1_DESIGN.md) §§1–6 and risks, legacy unknown first by name before immutable new order, explicit confirmation to clear active On-site on leaving Going, Independent and archived answers retained, return unanswered. WP-02 integration requires local D1 proof. Lean single build lead openai/gpt-6.3-astra#medium explicitly authorized for project source, records and synthetic evidence only. Local tools scoped by instruction, no hard sandbox claim. No substitution or delegation. Stop on drift, unavailable controls, unresolved material behavior, integrity or authority issues.
 
-### Owner UAT feedback — custom choices (BUILD / VERIFY)
+### Owner UAT feedback — custom choices (ready for integrated UAT)
 
 After trying e6c1391 the owner accepted the [preview interaction](docs/activity-preview.html) at 96e786c and authorized continued V1.1 integration under existing WP-02/03 local-only authority. BL-005 adds organizer-defined single-choice options, optional response, explicit undecided separate from blank, per-option private recap. Keep Living Invitation styling, themes and motion; wrap long answers in selectable cards. Keep attendance and meals independent. See design §§9–10 for additive contract and acceptance. Prior UAT started; integrated acceptance pending. No WP-04 authority.
+
+**Current candidate 357cd3f582623bf3d099cd54e3c04ae83185af4a**, from 96e786c on release/v1.1. Local integration, regression, migration and restore PASS; [evidence §10](docs/V1.1_DESIGN.md). No known blocking local finding. Next: owner UAT using [README](README.md); AC22 and WP-04 still unauthorized. Earlier server stopped, old temp data left separate. Fresh synthetic server at http://127.0.0.1:8787 from `%TEMP%\opencode\rsvp-vGgJ9s` (three source hashes matched). Availability after session not guaranteed. To stop this instance only:
+
+```powershell
+$p = Get-CimInstance Win32_Process -Filter "ProcessId=11756 AND ParentProcessId=2836"
+if ($p.Name -eq 'node.exe' -and $p.CommandLine -match 'tests/uat\.mjs' -and $p.CreationDate.ToString('yyyyMMddHHmmss') -eq '20261220135126') { taskkill /PID 11756 /T /F }
+```
 
 ### Historical candidate checkpoint — 2026-12-20 12:54 ICT
 
