@@ -38,7 +38,11 @@ Risk controls: keep organizer key private, do not post confidential images, do n
 
 **V1.1 — 2026-12-20 owner batch authorization supersedes WP-00 implementation holds.** FillGH/RSVP release/v1.1 starts at d04bc1a025c47ed216048d642cebc1dc4e3baadd (WP-00, documentation only). BACKLOG.md owns six frozen IDs. Ready to Build: accepted [design](docs/V1.1_DESIGN.md) §§1–6 and risks, legacy unknown first by name before immutable new order, explicit confirmation to clear active On-site on leaving Going, Independent and archived answers retained, return unanswered. WP-02 integration requires local D1 proof. Lean single build lead openai/gpt-6.3-astra#medium explicitly authorized for project source, records and synthetic evidence only. Local tools scoped by instruction, no hard sandbox claim. No substitution or delegation. Stop on drift, unavailable controls, unresolved material behavior, integrity or authority issues.
 
-### Resume checkpoint — 2026-12-20 12:54 ICT
+### Owner UAT feedback — custom choices (DESIGN)
+
+Owner requested V1.1 preview after trying e6c1391. BL-005 extension: organizer-authored question and single-choice options, optional response, explicit undecided distinct from blank. Independent permits absent guests to send gifts. Organizer sees counts and names by choice. Attendance and expected meals remain unchanged. Approved now: [isolated interactive preview](docs/activity-preview.html) with synthetic state only. No schema, Worker, migration or deployment change. Preserve AC01–22 for the prior candidate; see design §9 for additional preview checks. UAT started; acceptance pending. Next: owner review of custom interactions before integration.
+
+### Historical candidate checkpoint — 2026-12-20 12:54 ICT
 
 Accepted sources above → WP-M01 2411b89 → WP-01 d26267c → WP-02 06a20c3 → **WP-03 integrated UAT candidate e6c13911bb11b6902c389e8e35b40aa91fc4730d**. Subsequent handover-only commit changes this record. All four internal gates PASS. AC01–21 local synthetic evidence, failure/retest history and limitations: [design §8](docs/V1.1_DESIGN.md#8-integrated-engineering-evidence--2026-12-20). No open local blocking findings. Final recovery run SHA-256 over original tables before/after: `bafc936fd538a14d5bba52744ef68048a48185e2ccc480c07a4a43846d430ce1`; full snapshot before/after restore: `f55d46fdc32cabcdef0eb2ab4ca603d1943b20036edc583066fa8ae82d77d0b1`. Synthetic timestamps and random IDs vary across runs.
 
