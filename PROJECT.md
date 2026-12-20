@@ -41,6 +41,7 @@ Risk controls: keep organizer key private, do not post confidential images, do n
 Checkpoint: WP-M01 governance at WP-00 product SHA above; local commits and isolated synthetic development through WP-01 guest, WP-02 activities and WP-03 integrated AC01–21 authorized sequentially after internal checks. Ready to Release BLOCKED: owner UAT, WP-04 authority and design §5 controls including binding, backup, reconciliation and AC22 outstanding. No real data, push, merge, remote runtime or deployment.
 
 ## Change history
+2026-12-20 — WP-M01 2411b89 static PASS: clean local and remote refs matched both expected SHAs, ancestor and both runtime blobs matched; v0.5 tag checked, five records only, no AC/table row changes. WP-01 `node tests/guest.mjs` AC01–07 local PASS (Miniflare 5.20261216.0 from Wrangler 4.176.0, workerd 1.20261216.1, Node 24.14.1, headless Chrome). Harness failures: v5 rejected old option format, implicit import missed living.js, desktop 1265 client vs 1280 viewport with scrollbar. Converted options, explicit modules, compare scroll to client width; rerun passed. No change to expected behavior. Next: prove D1 transaction gate and preview WP-02. Product identity: WP-01 commit containing this entry.
 2026-12-16 — initial candidate; owner subsequently approved Living Invitation V1.0 scope, including motion and six themes. Implemented refinement without extra infrastructure.
 2026-12-17 — Owner reported V1.0 UAT complete; approved V1.1 WP-00 scope freeze and documentation on release/v1.1 only.
 
