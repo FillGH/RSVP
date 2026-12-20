@@ -1,4 +1,5 @@
 import {THEMES,themeKey,themeOptions,heroArt,MOTION_CSS,UI_SCRIPT,calendar} from './living.js';
+import {init} from './schema.js';
 import {choices,personal,eligibility,guestState,configSQL,answerWrites,manage,organizer} from './activities.js';
 const HEADERS={'Cache-Control':'no-store','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,21 +15,6 @@ const clean=(s,max)=>String(s??'').trim().normalize('NFKC').replace(/\s+/g,' ').
 const nameKey=(a,b)=>a.toLocaleLowerCase('en-US')+'\u0000'+b.toLocaleLowerCase('en-US');
 const thaiDate=s=>s?new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date(s+'+07:00')):'';
 const closed=e=>!!e.closed||!!(e.deadline&&Date.now()>=Date.parse(e.deadline+'+07:00'));
-let ready=false;
-async function init(db){
- if(ready)return;
- await db.batch([
- db.prepare("CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY,title TEXT NOT NULL,starts TEXT NOT NULL,venue TEXT NOT NULL,details TEXT NOT NULL,deadline TEXT NOT NULL DEFAULT '',closed INTEGER NOT NULL DEFAULT 0,archived INTEGER NOT NULL DEFAULT 0,created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)"),
- db.prepare("CREATE TABLE IF NOT EXISTS replies (event_id TEXT NOT NULL,guest TEXT NOT NULL,nickname TEXT NOT NULL,first_name TEXT NOT NULL,name_key TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('yes','maybe','no')),updated TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(event_id,guest),UNIQUE(event_id,name_key),FOREIGN KEY(event_id) REFERENCES events(id))"),
- db.prepare("CREATE TABLE IF NOT EXISTS images (id TEXT PRIMARY KEY,event_id TEXT NOT NULL,mime TEXT NOT NULL,data BLOB NOT NULL,FOREIGN KEY(event_id) REFERENCES events(id))"),
- db.prepare("CREATE INDEX IF NOT EXISTS images_event ON images(event_id)"),
- db.prepare("CREATE TABLE IF NOT EXISTS event_themes (event_id TEXT PRIMARY KEY,theme TEXT NOT NULL,FOREIGN KEY(event_id) REFERENCES events(id))")
- ]);
- await db.prepare(`SELECT m.revision,first_response_at,ok,c.revision,a.rule,r.activity_id,q.locked,o.label,x.option_id
-  FROM rsvp_reply_meta m,rsvp_write_guard,rsvp_activity_config c,rsvp_activities a,rsvp_activity_responses r,
-  rsvp_custom_questions q,rsvp_activity_options o,rsvp_choice_answers x LIMIT 0`).all();
- ready=true;
-}
 async function guarded(db,condition,args,commands){
  const token=id();
  await db.batch([

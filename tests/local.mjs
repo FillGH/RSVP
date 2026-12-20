@@ -7,23 +7,27 @@ import assert from 'node:assert/strict'
 export const key='synthetic-local-organizer-0123456789'
 export const legacy='1'.repeat(32)
 export const folder=()=>mkdtempSync(join(tmpdir(),'opencode','rsvp-'))
-export async function runtime(port=0,measure=false){
+export async function runtime(port=0,measure=false,persistence=folder()){
  const entry=measure?'tests/meter.js':'src/worker.js'
- const bundle=buildSync({entryPoints:[entry],write:false,format:'esm',bundle:true,keepNames:true,target:'es2022'})
+ const bundle=buildSync({entryPoints:[entry],write:false,format:'esm',bundle:true,keepNames:true,target:'es2022',loader:{'.sql':'text'}})
  const modules=[{type:'ESModule',path:entry,contents:bundle.outputFiles[0].text}]
- const mf=new Miniflare(convertV4MiniflareOptions({
+ return runLocal(modules,persistence,port)
+}
+export async function runLocal(modules,persistence,port=0){
+ const options=convertV4MiniflareOptions({
   host:'127.0.0.1',port,modules,
   compatibilityDate:'2026-12-16',bindings:{ADMIN_KEY:key},
-  d1Databases:{DB:'synthetic-only'},d1Persist:folder()
- }))
+  d1Databases:{DB:'synthetic-only'}
+ })
+ // Miniflare 5's v4 adapter ignores d1Persist; set the native v5 path explicitly.
+ const mf=new Miniflare({...options,resourcePersistencePath:persistence})
  const db=await mf.getD1Database('DB')
  const url=(await mf.ready).origin
  assert.equal(new URL(url).hostname,'127.0.0.1')
  return {db,url,stop:()=>mf.dispose()}
 }
 export async function seed(db){
- const source=readFileSync('src/worker.js','utf8')
- const ddl=[...source.matchAll(/db.prepare\("(CREATE [^"]+)"\)/g)].map(m=>m[1])
+ const ddl=readFileSync('migrations/0000_baseline.sql','utf8').split(';').filter(s=>s.trim())
  assert.equal(ddl.length,5)
  await db.batch(ddl.map(s=>db.prepare(s)))
  await db.batch([

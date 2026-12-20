@@ -51,7 +51,7 @@ try{
  const results=[write,await first(path,guest),await first(back,user),await first('/admin',user)]
  const counts=results.map(r=>Number(r.queries))
  assert(counts.every(n=>n>0&&n<=25))
- console.log('5 activity save/guest/recap/hub:',counts,'cold init adds 6')
+ console.log('5 activity save/guest/recap/hub:',counts,'existing schema cold init adds 1')
  await a.db.prepare("INSERT INTO events(id,title,starts,venue,details) VALUES(?,'Custom','2030-01-01T01:05','Test','')").bind(previous).run()
  for(let i=0;i<5;i++){
   const data=new FormData()
@@ -63,7 +63,7 @@ try{
  for(const o of (await snapshot(a.db)).rsvp_activity_options)if(o.position===0)custom['a-'+o.activity_id]=o.id
  const result=await first('/e/'+previous,guest,custom)
  assert.match(result.location,/saved/)
- assert(Number(result.queries)>0&&Number(result.queries)+6<=25)
+ assert(Number(result.queries)>0&&Number(result.queries)+1<=25)
  console.log('5 custom x 12 options, save statements:',result.queries)
  const saved=await snapshot(a.db)
  assert.equal(saved.rsvp_activity_responses.length,6)

@@ -1,24 +1,22 @@
 // Fresh local-only snapshot per launch. Never read the deployment configuration or credentials.
-import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {copyFileSync,mkdirSync,readFileSync,writeFileSync,cpSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {execFileSync,spawn} from 'node:child_process'
 import {folder,key,legacy} from './local.mjs'
-import assert from 'node:assert/strict'
 const cwd=folder(),state=join(cwd,'state'),wrangler=resolve('node_modules/wrangler/bin/wrangler.js')
 const env={...process.env,WRANGLER_SEND_METRICS:'false',CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:'false'}
 for(const k of Object.keys(env))if(/^(CF_|CLOUDFLARE_|ADMIN_KEY|OPENCODE_|WRANGLER_(?!SEND_METRICS))/.test(k))delete env[k]
 const options={cwd,env,stdio:'inherit'}
 const config={name:'rsvp-synthetic',main:'src/worker.js',compatibility_date:'2026-12-16',
+ rules:[{type:'Text',globs:['**/*.sql'],fallthrough:true}],
  d1_databases:[{binding:'DB',database_name:'synthetic-only',database_id:'00000000-0000-4000-8000-000000000001',remote:false}]}
 writeFileSync(join(cwd,'wrangler.json'),JSON.stringify(config))
 writeFileSync(join(cwd,'.dev.vars'),'ADMIN_KEY='+key+'\n')
 mkdirSync(join(cwd,'src'))
-for(const file of ['worker','living','activities'])copyFileSync(`src/${file}.js`,join(cwd,`src/${file}.js`))
-const source=readFileSync('src/worker.js','utf8')
-const ddl=[...source.matchAll(/db.prepare\("(CREATE [^"]+)"\)/g)].map(m=>m[1]+';')
-assert.equal(ddl.length,5)
+for(const file of ['worker','living','activities','schema'])copyFileSync(`src/${file}.js`,join(cwd,`src/${file}.js`))
+cpSync('migrations',join(cwd,'migrations'),{recursive:true})
 const gift='2'.repeat(32),site='3'.repeat(32),custom='7'.repeat(32),dinner='9'.repeat(32)
-const setup=[...ddl]
+const setup=[readFileSync('migrations/0000_baseline.sql','utf8')]
 for(const [event,title,theme] of [[legacy,'Legacy picnic','general'],[gift,'Gift lab','gift'],[site,'Workshop dinner','dinner'],[custom,'งานเลี้ยงส่งท้ายปี','gift'],[dinner,'งานเลี้ยงทีม','dinner']]){
  setup.push(`INSERT INTO events(id,title,starts,venue,details) VALUES('${event}','${title}','2030-01-01T01:05','Studio','Synthetic UAT only');
  INSERT INTO event_themes VALUES('${event}','${theme}');`)

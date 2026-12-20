@@ -1,6 +1,6 @@
 # RSVP. — Good times, together.
 
-Living Invitation V1.0 — operating baseline; owner reported UAT complete 2026-12-17. V1.1 local development only. Mobile-first invitations and a private desktop organizer recap. No guest accounts. Cloudflare Workers + D1 only.
+Living Invitation V1.0 — operating baseline; owner reported UAT complete 2026-12-17. V1.1 passed owner UAT and is prepared for a pull request. Mobile-first invitations and a private desktop organizer recap. No guest accounts. Cloudflare Workers + D1 only.
 
 Starter Kit v0.4 → targeted v0.5: README (use), PROJECT (decisions), AGENTS (rules). DEFINE → DESIGN → BUILD → VERIFY → OPERATE → LEARN. Ready to Build and Ready to Release gates in PROJECT. Eight mandatory rule groups in AGENTS; risk-triggered controls required, optional capabilities selected for value.
 
@@ -27,8 +27,9 @@ Create a temporary event with theme and image. On a phone open the guest link, s
 
 ## V1.1 development handover
 - [PROJECT.md](PROJECT.md): engineering baseline and authority; [BACKLOG.md](BACKLOG.md): six frozen design inputs; [Technical Design](docs/V1.1_DESIGN.md): schema/write/migration and 22 ACs.
-- Branch release/v1.1, base ea7e5d17f4a569473837b3ee16cea606ee50f067. Local WP-M01 through WP-03 authorized. No push, merge, preview or production deployment. Verify branch triggers before any remote change.
-- Use the isolated launcher below for local tests. No --remote, production credentials or production guest data in development. V1.1 needs the additive migrations before serving database-backed routes.
+- Branch release/v1.1, base ea7e5d17f4a569473837b3ee16cea606ee50f067. Preview branch builds are disabled. **Merging into main triggers a production deploy.** Do not enable auto-merge. Check release authority and Cloudflare settings again before merging.
+- V1.1 pins the existing D1 ID. On the first database-backed request per Worker isolate, the Worker compares the schema to the bundled SQL and adds only missing tables and indexes in one batch. Existing events remain available. No manual import, database reset or new database is required. On an incompatible schema, stop and investigate; never drop conflicting objects to bypass the check. `/health` alone does not test DB readiness.
+- Use the isolated launcher below for local tests. No --remote, production credentials or production guest data in development. `node tests/startup.mjs` exercises Wrangler dry-run output on isolated local D1 and compares the baseline DDL with the accepted Git commit (requires local Git history).
 - Release: verify existing database UUID/binding, export before consequential migration, verify recovery, additive migration only, reconcile old data, preserve links/cookies and no destructive rollback. Free-tier quotas apply across account. See design for release gates.
 
 ## Status
