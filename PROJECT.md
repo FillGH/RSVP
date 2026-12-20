@@ -40,6 +40,8 @@ Risk controls: keep organizer key private, do not post confidential images, do n
 
 ### Owner UAT feedback — custom choices (ready for integrated UAT)
 
+Current local UAT candidate: `7062aae9a43a2067a1819cf8a66ca2092e7dc012`. All three running source hashes matched. Owner review pending.
+
 Owner accepted Thai-first contextual confirmation after testing 357cd3f. BL-005 / AC11: on leaving Going, show the selected attendance in everyday Thai, the names and saved answers that will be cleared, and the independent choices that will remain. Require explicit confirmation, reset it if the attendance changes, and hide it on returning to Going. Preserve all eligibility, privacy, history and save rules. Guest activity wording only; no bilingual framework or storage change.
 
 After trying e6c1391 the owner accepted the [preview interaction](docs/activity-preview.html) at 96e786c and authorized continued V1.1 integration under existing WP-02/03 local-only authority. BL-005 adds organizer-defined single-choice options, optional response, explicit undecided separate from blank, per-option private recap. Keep Living Invitation styling, themes and motion; wrap long answers in selectable cards. Keep attendance and meals independent. See design §§9–10 for additive contract and acceptance. Prior UAT started; integrated acceptance pending. No WP-04 authority.
